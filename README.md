@@ -8,6 +8,7 @@ Repository tổng hợp các bài tập thực hành Lab, thuyết trình và b�
 
 ## Folder Structure
 
+```
 ├── .agents/ # Luật lệ, các mẫu tài liệu mà AI Agent cần phải tuân theo
 │   ├── rules/
 │   ├── templates/
@@ -27,8 +28,9 @@ Repository tổng hợp các bài tập thực hành Lab, thuyết trình và b�
 ├── tests/
 ├── .env.example
 ├── .gitignore
-├── README.MD 
+├── README.md
 └── requirements.txt
+```
 
 ## Installation/Run/Test
 
