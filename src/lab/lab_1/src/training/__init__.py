@@ -1,11 +1,8 @@
 
 """Training utilities for the FashionMNIST MLP."""
 
-from .config import TrainingConfig
-from .dataloaders import (
-    create_tensor_dataloader,
-    create_dataloaders,
-)
+from src.lab.lab_1.src.configs.training_config import TrainingConfig
+
 from .metrics import EpochMetrics, TrainingHistory
 from .logging import JsonlEpochLogger
 from .checkpoint import save_checkpoint, load_checkpoint
@@ -14,8 +11,6 @@ from .plots import plot_training_history
 
 __all__ = [
     "TrainingConfig",
-    "create_tensor_dataloader",
-    "create_dataloaders",
     "EpochMetrics",
     "TrainingHistory",
     "JsonlEpochLogger",

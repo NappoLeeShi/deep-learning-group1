@@ -145,16 +145,3 @@ def test_optimizer_updates_parameters():
     new_weight = model.network[0].weight.detach()
 
     assert not torch.equal(old_weight, new_weight)
-
-
-def test_predict_output():
-    """Test prediction output."""
-
-    model = MLP()
-
-    X = torch.randn(20, 784)
-    predictions = model.predict(X)
-
-    assert predictions.shape == (20,)
-    assert predictions.min() >= 0
-    assert predictions.max() < 10

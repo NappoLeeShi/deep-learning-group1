@@ -9,7 +9,8 @@ import torch.nn as nn
 from torch.optim import Optimizer
 from torch.utils.data import DataLoader
 
-from .config import TrainingConfig
+from src.lab.lab_1.src.configs.training_config import TrainingConfig
+from src.lab.lab_1.src.utils.logging import setup_logger
 from .logging import JsonlEpochLogger
 from .metrics import EpochMetrics, TrainingHistory
 
@@ -119,13 +120,14 @@ class Trainer:
         self.val_loader = val_loader
         self.output_dir = Path(output_dir)
 
-        self.device = torch.device(config.device)
+        if config.device == "auto":
+            device_type = "cuda" if torch.cuda.is_available() else "cpu"
+        elif config.device == "cuda" and not torch.cuda.is_available():
+            device_type = "cpu"
+        else:
+            device_type = config.device
 
-        if self.device.type == "cuda" and not torch.cuda.is_available():
-            raise RuntimeError(
-                "CUDA was requested but is not available on this machine."
-            )
-
+        self.device = torch.device(device_type)
         self.model = model.to(self.device)
 
         # CrossEntropyLoss expects raw logits, not Softmax probabilities.

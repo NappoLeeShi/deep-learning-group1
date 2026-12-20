@@ -68,10 +68,3 @@ class MLP(nn.Module):
             )
 
         return self.network(x)
-
-    @torch.no_grad()
-    def predict(self, x: torch.Tensor) -> torch.Tensor:
-        """Return predicted class indices."""
-
-        logits = self.forward(x)
-        return torch.argmax(logits, dim=1)

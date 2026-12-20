@@ -232,3 +232,41 @@
 | 2026-12-20 | Refactored Lab 01 Data Foundation into reusable data/visualization modules, translated the notebook to English, restricted EDA to the training set, updated test suite, preserved existing processed artifact, and recorded verification (`21 passed in 21.53s`; all notebook code cells executed sequentially without errors). | Yes (`pytest src/lab/lab_1/tests -q` and IPython sequential notebook execution reviewed) |
 | 2026-12-20 | Restored meaningful original analyses (training-only duplicate detection, exact pixel statistics, PCA explained variance and interpretation, PCA/t-SNE class-overlap table), delegated training-subset sampling to the data module, populated `requirements.txt` from observed `.venv` versions, and verified with `24 passed in 27.58s`, clean `git diff --check`, static training-only/delegation checks, and a fresh-kernel run of all 13 notebook code cells via `jupyter_client`/`ipykernel`. | Yes (test command, diff check, static scan, live statistic recomputation, and fresh-kernel execution output reviewed) |
 
+## 7. Model Foundation Update (Lab 01)
+
+**Scope:** Model Foundation only (MLP model + training infrastructure). Baseline training runs, hyperparameter experiments, error analysis, and final test evaluation remain pending.
+
+### 7.1 Implemented Components
+
+| Component | Path | Responsibility | Status |
+|---|---|---|---|
+| MLP model | `src/lab/lab_1/src/models/mlp.py` | Configurable MLP with `input_dim`, `hidden_dims`, `output_dim`, and activation. Forward pass returns raw logits; compatible with `CrossEntropyLoss`. | [x] |
+| Model export | `src/lab/lab_1/src/models/__init__.py` | Exports the MLP model. | [x] |
+| Training config | `src/lab/lab_1/src/configs/training_config.py` | `TrainingConfig` dataclass for model, training, optimizer, reproducibility, device, and checkpoint settings. | [x] |
+| DataLoaders | `src/lab/lab_1/src/data/dataloaders.py` | `create_tensor_dataloader()` and `create_dataloaders()` create PyTorch DataLoaders from prepared tensors. | [x] |
+| Metrics/history | `src/lab/lab_1/src/training/metrics.py` | `EpochMetrics` and `TrainingHistory` store and expose training metrics. | [x] |
+| JSONL epoch logger | `src/lab/lab_1/src/training/logging.py` | `JsonlEpochLogger` records epoch metrics in JSONL format. | [x] |
+| Checkpointing | `src/lab/lab_1/src/training/checkpoint.py` | Saves and loads model, optimizer, configuration, history, and checkpoint metadata. | [x] |
+| Trainer | `src/lab/lab_1/src/training/trainer.py` | Provides `train_one_epoch()`, `evaluate()`, and `Trainer.fit()` for the training and validation workflow. | [x] |
+| Application logger | `src/lab/lab_1/src/utils/logging.py` | `setup_logger()` creates timestamped application log files. Integrated into `Trainer` for initialization, epoch summaries, and completion messages. | [x] |
+| Training package export | `src/lab/lab_1/src/training/__init__.py` | Exports training-related APIs. | [x] |
+
+### 7.2 Tests and Verification
+
+| Check | Result | Evidence | Status |
+|---|---|---|---|
+| MLP model tests (`test_model.py`) | 10 passed | User-reported test result. | [x] |
+| Training pipeline tests (`test_training.py`) | 7 passed | User-reported test result. | [x] |
+| Full Lab 1 test suite | Not fully re-verified | No complete suite result confirmed. | [~] |
+| Actual FashionMNIST training run | Not verified | No complete training-run output confirmed. | [ ] |
+| Real JSONL training log from a training run | Not verified | No real training-run artifact confirmed. | [ ] |
+| CUDA fallback runtime behavior | Not verified | Configuration and fallback logic exist, but runtime behavior has not been confirmed by a test result. | [ ] |
+
+### 7.3 Notes and Constraints
+
+- Model Foundation implementation is documented separately from baseline experiments, hyperparameter tuning, error analysis, and final test evaluation.
+- `TrainingConfig` currently defaults to `device="cuda"`. The trainer contains fallback logic to use CPU when CUDA is unavailable; runtime verification remains pending.
+- `JsonlEpochLogger` and the application logger serve different purposes: epoch metrics are recorded in JSONL, while application events are written to timestamped `.log` files.
+- `src/lab/lab_1/src/data/fashion_mnist.py` is teammate-owned and was not modified as part of this work.
+- Test results above are user-reported and do not imply that the full Lab 1 test suite has passed.
+- This section documents Model Foundation only. No unverified experiment or evaluation is marked as completed.

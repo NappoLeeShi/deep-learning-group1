@@ -8,7 +8,7 @@ import torch
 from torch.utils.data import DataLoader, TensorDataset
 
 from src.lab.lab_1.src.models import MLP
-from src.lab.lab_1.src.training.config import TrainingConfig
+from src.lab.lab_1.src.configs.training_config import TrainingConfig
 from src.lab.lab_1.src.training.trainer import (
     Trainer,
     evaluate,

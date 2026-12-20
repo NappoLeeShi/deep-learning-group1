@@ -22,7 +22,7 @@ class TrainingConfig:
 
     # Reproducibility
     seed: int = 42
-    device: str = "cpu"
+    device: str = "cuda"
     num_workers: int = 0
     shuffle_train: bool = True
 
@@ -52,6 +52,9 @@ class TrainingConfig:
 
         if self.optimizer_name.lower() not in ("adam", "sgd"):
             raise ValueError("optimizer_name must be adam or sgd")
+
+        if self.device not in ("auto", "cpu", "cuda"):
+            raise ValueError("device must be auto, cpu, or cuda")
 
         if self.log_every_n_epochs <= 0:
             raise ValueError("log_every_n_epochs must be positive")
