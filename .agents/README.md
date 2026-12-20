@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Directory Structure; §2 Boundary Between `.agents/` and `docs/`; §3 Working Rules Summary; §4 Rule Precedence; §5 Maintaining This Constitution.
 - **References**: [`.agents/rules/`](rules/), [`.agents/templates/`](templates/), [`docs/`](../docs/).
 - **Created**: 2026-07-25T00:00:00+07:00
-- **Last Updated**: 2026-12-19T23:10:00+07:00
+- **Last Updated**: 2026-12-20T12:52:00+07:00
 
 [STATUS: ACTIVE]
 
@@ -52,10 +52,11 @@
 1. **Pre-Task Audit**: Run [`.agents/rules/CODEBASE_AUDIT.MD`](rules/CODEBASE_AUDIT.MD) before multi-file refactors or when resuming work to catch drift between docs and code.
 2. **Lightweight Workflow**: Follow `AUDIT → PLAN → IMPLEMENT → VERIFY → COMMIT` ([`.agents/rules/AGENT_AI.MD`](rules/AGENT_AI.MD)).
 3. **Evidence Over Assertion**: Distinguish verified file/command outputs from inferences and open questions ([`.agents/rules/AGENT_AI.MD`](rules/AGENT_AI.MD) §3).
-4. **Naming Consistency**: Follow `snake_case` for Python modules/files/artifacts and clear experiment/run identifiers ([`.agents/rules/NAMING_CONVENTION.MD`](rules/NAMING_CONVENTION.MD)).
-5. **Logs & Model Checkpoints**: Keep run-scoped logs in `logs/` and save model weights with metadata (`meta.json`) ([`.agents/rules/LOGGING_CHECKPOINT_RULES.md`](rules/LOGGING_CHECKPOINT_RULES.md)).
-6. **Markdown Standards**: Use the 7-field header with ISO 8601 timestamps and relative links in `.md` docs ([`.agents/rules/MD_CONVENTION.md`](rules/MD_CONVENTION.md)).
-7. **Clean Commits**: Use Conventional Commits with imperative subjects (≤ 72 chars) ([`.agents/rules/COMMIT_CONVENTION.md`](rules/COMMIT_CONVENTION.md)).
+4. **Roadmap Is Source of Progress**: Treat [`PROJECT-ROADMAP.md`](../PROJECT-ROADMAP.md) as the central course roadmap. Update it whenever task/implementation/experiment/test/milestone progress changes, record key decisions/results, and keep it consistent with actual repo state. Do not mark work complete without verification.
+5. **Naming Consistency**: Follow `snake_case` for Python modules/files/artifacts and clear experiment/run identifiers ([`.agents/rules/NAMING_CONVENTION.MD`](rules/NAMING_CONVENTION.MD)).
+6. **Logs & Model Checkpoints**: Keep run-scoped logs in `logs/` and save model weights with metadata (`meta.json`) ([`.agents/rules/LOGGING_CHECKPOINT_RULES.md`](rules/LOGGING_CHECKPOINT_RULES.md)).
+7. **Markdown Standards**: Use the 7-field header with ISO 8601 timestamps and relative links in `.md` docs ([`.agents/rules/MD_CONVENTION.md`](rules/MD_CONVENTION.md)).
+8. **Clean Commits**: Use Conventional Commits with imperative subjects (≤ 72 chars) ([`.agents/rules/COMMIT_CONVENTION.md`](rules/COMMIT_CONVENTION.md)).
 
 ---
 

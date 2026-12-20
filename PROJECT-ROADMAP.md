@@ -1,0 +1,230 @@
+# PROJECT-ROADMAP.md — Deep Learning Course Roadmap
+
+- **Motivation/Background**: This repository contains work for a Deep Learning course (labs, presentation, and coursework). A single roadmap keeps course deliverables, lab milestones, dependencies, and verification status visible in one place.
+- **Purpose**: Track the full course roadmap and detailed execution plan for Lab 01, with preliminary sections for upcoming course components.
+- **Overview Pipeline**: Plan → implement → experiment → evaluate → verify → document → integrate.
+- **Detailed Plan**: Status legend; Lab 01 detailed roadmap (stages, tasks, dependencies, experiments, evaluation, testing, completion criteria); preliminary roadmaps for Lab 02, Lab 03, LLM Presentation, and Coursework; maintenance rules.
+- **References**: [`docs/LAB_1_PLAN.md`](docs/LAB_1_PLAN.md), [`.agents/rules/AGENT_AI.MD`](.agents/rules/AGENT_AI.MD), [`README.md`](README.md).
+- **Created**: 2026-12-20T12:52:00+07:00
+- **Last Updated**: 2026-12-20T12:52:00+07:00
+
+[STATUS: ACTIVE]
+
+---
+
+## Status Legend
+
+- `[ ]` Planned / not started
+- `[~]` In progress
+- `[x]` Completed (verified)
+- `[!]` Blocked
+
+**Progress rule:** A task may be marked `[x]` only after verification (files/outputs/command results reviewed). Unverified work remains `[ ]` or `[~]`.
+
+**Current overall state (verified 2026-12-20):** Lab 01 planning/docs exist (`docs/LAB_1_PLAN.md`) and the Lab 01 folder structure has been created. No Lab 01 implementation code, notebooks, configs, dataset downloads, experiments, or test runs have been completed.
+
+---
+
+## 1. Lab 01 – FashionMNIST MLP (Detailed Roadmap)
+
+### 1.1 Assignment Scope (Source of Truth)
+
+- **Problem:** FashionMNIST 10-class image classification.
+- **Dataset:** FashionMNIST (60,000 training images + 10,000 official test images).
+- **EDA & visualization:** Required (data overview, distributions, sample visualization, class/feature analysis).
+- **Split:** Stratified train/validation split from the 60,000-image training set into **48,000 train / 12,000 validation**.
+- **Test set rule:** Official **10,000-image test set is reserved for final evaluation only** (no tuning on test set).
+- **Model:** MLP implemented from scratch using **PyTorch** (class-based implementation; training loop/logic owned by the project).
+- **Experiments:** Baseline training + hyperparameter experiments.
+- **Analysis:** Error analysis and model comparison.
+- **Final evaluation metrics:** Accuracy, Precision, Recall, F1, Confusion Matrix.
+- **Deliverable integration:** Integrate work into **one final Jupyter notebook**.
+
+### 1.2 Stage Plan (Dependencies)
+
+| Stage | Description | Depends on | Status |
+|---|---|---|---|
+| S0 | Repository/lab structure & roadmap setup | — | `[~]` |
+| S1 | EDA & data understanding | S0 | `[ ]` |
+| S2 | Data pipeline & stratified split (48k/12k) | S1 | `[ ]` |
+| S3 | MLP (from-scratch, PyTorch) implementation | S0 | `[ ]` |
+| S4 | Baseline training & validation | S2, S3 | `[ ]` |
+| S5 | Hyperparameter experiments & tracking | S4 | `[ ]` |
+| S6 | Error analysis & model comparison | S5 | `[ ]` |
+| S7 | Final test evaluation (official test set only) | S6 | `[ ]` |
+| S8 | Final notebook integration & submission readiness | S1-S7 | `[ ]` |
+
+### 1.3 Detailed Tasks (Checklist)
+
+#### S0 — Setup & Planning (verified where marked)
+- [x] Create Lab 01 folder structure under `labs/lab01/` (directories only; no implementation files). *(Verified by local directory listing on 2026-12-20.)*
+- [x] Create course-wide `PROJECT-ROADMAP.md` at repository root. *(This file; verified by file creation on 2026-12-20.)*
+- [x] Update agent instructions to require roadmap maintenance. *(Verified by `AGENTS.md` update on 2026-12-20.)*
+- [ ] Confirm final Lab 01 working location/convention (`labs/lab01/` vs existing `src/lab/lab_1/`) and document the decision in `docs/DECISION_LOGS.md` before implementation.
+- [ ] Define environment/dependency plan for Lab 01 (PyTorch, torchvision, sklearn, matplotlib, notebook tools) in `requirements.txt` when implementation begins.
+
+#### S1 — EDA & Data Visualization (Planned)
+- [ ] Load FashionMNIST training/test metadata (without committing downloaded data).
+- [ ] Document dataset structure, image shape, pixel range, and class labels (10 classes).
+- [ ] Check missing values / duplicate samples (record findings).
+- [ ] Visualize class distribution (train set).
+- [ ] Visualize sample images per class.
+- [ ] Analyze pixel intensity / brightness / contrast / sparsity distributions.
+- [ ] Perform multivariate analysis (flattened 784D representation; PCA 2D; explained variance; optional t-SNE).
+- [ ] Summarize EDA findings that inform preprocessing/modeling choices.
+
+#### S2 — Data Pipeline & Stratified Split (Planned)
+- [ ] Implement/define reproducible data loading/preprocessing pipeline (normalization, tensor conversion, flattening as needed for MLP).
+- [ ] Create **stratified** train/validation split from original 60,000 training samples: **48,000 train / 12,000 validation**.
+- [ ] Verify split stratification (class proportions preserved) and record split seed/config.
+- [ ] Create DataLoaders/batching strategy for train/val.
+- [ ] Reserve official 10,000 test set for final evaluation only (no tuning/selection on test).
+
+#### S3 — MLP Implementation from Scratch (PyTorch) (Planned)
+- [ ] Implement MLP model class from scratch in PyTorch (no high-level prebuilt classifier model).
+- [ ] Define configurable architecture (input 784, hidden layers/units, output 10).
+- [ ] Implement forward pass.
+- [ ] Implement/define training step and backward pass using PyTorch autograd/optimizer as allowed by assignment.
+- [ ] Implement evaluation/inference loop (no weight updates during validation/test evaluation).
+- [ ] Add configurable hyperparameters (e.g., hidden sizes, activation, dropout, lr, batch size, epochs, optimizer, weight decay, seed).
+- [ ] Add checkpoint saving/loading for best model.
+- [ ] Add training/validation logging (loss/metrics per epoch).
+
+#### S4 — Baseline Training & Validation (Planned)
+- [ ] Define baseline configuration (architecture + hyperparameters) and record it.
+- [ ] Train baseline model on 48,000-sample train split.
+- [ ] Evaluate baseline on 12,000-sample validation split each epoch (no test usage).
+- [ ] Plot/save training vs. validation loss curves.
+- [ ] Save baseline checkpoint and metrics artifact.
+- [ ] Record baseline results in roadmap/experiment log.
+
+#### S5 — Hyperparameter Experiments (Planned)
+- [ ] Design experiment matrix (controlled changes from baseline).
+- [ ] Run experiments on train/val only (official test set untouched).
+- [ ] Track config, seed, epochs, train/val loss, validation metrics, and checkpoint path per run.
+- [ ] Compare runs and identify best candidate(s) by validation performance.
+- [ ] Record important decisions and experiment outcomes.
+
+#### S6 — Error Analysis & Model Comparison (Planned)
+- [ ] Analyze misclassifications on validation set (confusion patterns, per-class errors).
+- [ ] Visualize representative correct/incorrect predictions.
+- [ ] Compare baseline vs. experimented models (table/plots).
+- [ ] Form and test hypotheses for improvements (e.g., capacity, regularization, learning rate).
+- [ ] Select best final model based on validation evidence.
+
+#### S7 — Final Evaluation on Official Test Set (Planned)
+- [ ] Load best selected model checkpoint.
+- [ ] Run **one-time/final** evaluation on official 10,000-image test set.
+- [ ] Compute and report **Accuracy, Precision, Recall, F1**.
+- [ ] Generate and visualize **Confusion Matrix**.
+- [ ] Summarize final results and limitations.
+
+#### S8 — Final Notebook Integration & Verification (Planned)
+- [ ] Integrate EDA, preprocessing/split, model, training, experiments, error analysis, and final evaluation into one final Jupyter notebook.
+- [ ] Ensure notebook runs in order (or clearly documents required run order/environment).
+- [ ] Verify all reported metrics/figures match saved outputs.
+- [ ] Clean up narrative (problem, method, experiments, results, conclusion).
+- [ ] Final verification pass (tests/checks executed and recorded).
+
+### 1.4 Experiment Plan (Planned)
+
+| ID | Experiment | Purpose | Key Variables | Status |
+|---|---|---|---|---|
+| E01 | Baseline MLP | Establish reference performance | default hidden layers, lr, batch size, epochs | `[ ]` |
+| E02 | Hidden layer/width sweep | Test model capacity | number of layers, hidden units | `[ ]` |
+| E03 | Learning rate / optimizer sweep | Improve convergence/stability | lr, optimizer (e.g., SGD/Adam) | `[ ]` |
+| E04 | Regularization sweep | Reduce overfitting | dropout, weight decay | `[ ]` |
+| E05 | Batch size / epochs tuning | Stabilize training and generalization | batch size, epochs, scheduler (if used) | `[ ]` |
+| E06 | Best-model confirmation | Confirm selected config before final test | best config + fixed seed(s) | `[ ]` |
+
+**Experiment rules:**
+- Change one major factor at a time where practical; record all config differences.
+- Use validation metrics for model selection.
+- Do not use the official test set for tuning.
+- Record negative/inconclusive results as outcomes (not failures to hide).
+
+### 1.5 Evaluation & Acceptance Criteria
+
+#### Metrics (Required)
+- [ ] Accuracy
+- [ ] Precision (macro/micro/weighted choice documented)
+- [ ] Recall (macro/micro/weighted choice documented)
+- [ ] F1 (macro/micro/weighted choice documented)
+- [ ] Confusion Matrix (visualized and interpreted)
+
+#### Completion Criteria (Lab 01)
+- [ ] Lab 01 folder structure exists and matches the planned layout.
+- [ ] Stratified 48,000/12,000 train/validation split is implemented and verified.
+- [ ] Official 10,000 test set is used only for final evaluation.
+- [ ] MLP is implemented from scratch using PyTorch and training runs successfully.
+- [ ] Baseline + hyperparameter experiments are completed and documented.
+- [ ] Error analysis and model comparison are documented.
+- [ ] Final evaluation reports Accuracy, Precision, Recall, F1, and Confusion Matrix.
+- [ ] One final Jupyter notebook integrates the full Lab 01 workflow.
+- [ ] Tests/checks used for verification are executed and their results recorded.
+
+### 1.6 Testing & Verification Plan (Planned)
+
+- [ ] Data split tests: sizes (48k/12k), stratification proportions, no leakage to test set.
+- [ ] Model tests: forward pass output shape, parameter count/config wiring, deterministic seed behavior (where feasible).
+- [ ] Training smoke test: 1-2 epochs on a small subset/batch to confirm pipeline runs.
+- [ ] Metric tests: accuracy/precision/recall/F1/confusion matrix calculation sanity checks.
+- [ ] Notebook verification: final notebook executes or has a documented, reproducible run path.
+
+### 1.7 Risks / Open Decisions
+
+- [ ] **Directory convention:** repo currently contains `src/lab/lab_1/`; assignment requested `labs/lab01/`. Need a documented decision before implementation.
+- [ ] **Metric averaging:** define Precision/Recall/F1 averaging method (macro recommended for class-wise balance reporting) and document.
+- [ ] **From-scratch boundary:** clarify allowed PyTorch primitives (e.g., `nn.Module`, autograd, optimizers) in final notebook/report text.
+
+---
+
+## 2. Lab 02 (Preliminary Roadmap)
+
+**Status:** Planned (details to be defined later).
+
+- [ ] Receive/confirm Lab 02 assignment requirements.
+- [ ] Define scope, dataset, model constraints, and deliverables.
+- [ ] Create Lab 02 folder structure (when assignment is known).
+- [ ] Define milestones, experiments, evaluation metrics, and completion criteria.
+- [ ] Implement, test, evaluate, and document Lab 02.
+
+## 3. Lab 03 (Preliminary Roadmap)
+
+**Status:** Planned (details to be defined later).
+
+- [ ] Receive/confirm Lab 03 assignment requirements.
+- [ ] Define scope, dataset, model constraints, and deliverables.
+- [ ] Create Lab 03 folder structure (when assignment is known).
+- [ ] Define milestones, experiments, evaluation metrics, and completion criteria.
+- [ ] Implement, test, evaluate, and document Lab 03.
+
+## 4. LLM Presentation (Preliminary Roadmap)
+
+**Status:** Planned (details to be defined later).
+
+- [ ] Confirm presentation topic, audience, and time limit.
+- [ ] Define outline and key messages.
+- [ ] Collect references/demos and validate technical claims.
+- [ ] Prepare slides/materials and speaker notes.
+- [ ] Rehearse and finalize presentation package.
+
+## 5. Coursework (Preliminary Roadmap)
+
+**Status:** Planned (details to be defined later).
+
+- [ ] Confirm coursework problem statement and rubric.
+- [ ] Define dataset, baseline, and evaluation protocol.
+- [ ] Plan experiments and implementation milestones.
+- [ ] Implement, evaluate, and analyze results.
+- [ ] Prepare final report/submission artifacts.
+
+---
+
+## 6. Maintenance Log (Roadmap Updates)
+
+| Date | Change | Verified |
+|---|---|---|
+| 2026-12-20 | Created initial course roadmap; added detailed Lab 01 plan and preliminary sections for Lab 02/03, LLM Presentation, and Coursework. | Yes (file created and content reviewed locally) |
+| 2026-12-20 | Marked Lab 01 folder structure task complete after directory verification. | Yes (`find labs/lab01 -type d` output reviewed) |
+

@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Scope & Rule Precedence; §2 Lightweight 5-Stage Workflow; §3 Evidence & Honesty Rules; §4 Stop & Clarify Conditions; §5 Decision Logging; §6 Self-Review Checklist.
 - **References**: [`.agents/rules/CODEBASE_AUDIT.MD`](CODEBASE_AUDIT.MD), [`.agents/rules/COMMIT_CONVENTION.md`](COMMIT_CONVENTION.md), [`.agents/rules/LOGGING_CHECKPOINT_RULES.md`](LOGGING_CHECKPOINT_RULES.md), [`.agents/rules/MD_CONVENTION.md`](MD_CONVENTION.md), [`.agents/rules/NAMING_CONVENTION.MD`](NAMING_CONVENTION.MD), [`.agents/rules/TEST_CASES_CONVENTION.md`](TEST_CASES_CONVENTION.md).
 - **Created**: 2026-12-01T15:20:00+07:00
-- **Last Updated**: 2026-12-19T23:10:00+07:00
+- **Last Updated**: 2026-12-20T12:52:00+07:00
 
 [STATUS: ACTIVE]
 
@@ -19,7 +19,8 @@
 - [3. Evidence & Honesty Rules](#3-evidence--honesty-rules)
 - [4. Stop & Clarify Conditions](#4-stop--clarify-conditions)
 - [5. Decision Logging](#5-decision-logging)
-- [6. Self-Review Checklist](#6-self-review-checklist)
+- [6. Project Roadmap Maintenance](#6-project-roadmap-maintenance)
+- [7. Self-Review Checklist](#7-self-review-checklist)
 
 ---
 
@@ -115,11 +116,25 @@ Record significant architectural or experimental choices (model family, loss/met
 
 ---
 
-## 6. Self-Review Checklist
+## 6. Project Roadmap Maintenance
+
+`PROJECT-ROADMAP.md` at the repository root is the **central roadmap for the entire Deep Learning course** (labs, presentation, coursework).
+
+1. **Update on progress changes**: Whenever a task, implementation, experiment, test, or milestone changes project progress, update `PROJECT-ROADMAP.md` in the same work session.
+2. **Status accuracy**: Update task status (`[ ]` planned, `[~]` in progress, `[x]` completed/verified, `[!]` blocked) and record important decisions or results (or link to `docs/DECISION_LOGS.md` / experiment artifacts).
+3. **Consistency**: Keep the roadmap consistent with the actual repository state (files, configs, notebooks, outputs, and test results).
+4. **Verification before completion**: Do not mark work complete (`[x]`) without verification (command output, test result, artifact check, or file review). If not verified, keep the task as `[ ]` or `[~]` and note what remains.
+5. **No silent drift**: If implementation diverges from the roadmap, update the roadmap to reflect the actual plan/state and record the reason.
+
+---
+
+## 7. Self-Review Checklist
 
 - [ ] Audited relevant files/paths before multi-file edits.
 - [ ] Agreed on scope and acceptance criteria for non-trivial changes.
 - [ ] Code and tests follow `.agents/rules/NAMING_CONVENTION.MD`.
 - [ ] Verification commands ran after the final edit and outputs were reported accurately.
+- [ ] `PROJECT-ROADMAP.md` was updated when task/experiment/test/milestone progress changed (status + key decisions/results).
+- [ ] No task was marked complete (`[x]`) without verification.
 - [ ] Any `.md` files created or edited have updated `Last Updated` timestamps.
 - [ ] All `.agents/` content and generated docs remain in English (unless the user explicitly requests otherwise).
