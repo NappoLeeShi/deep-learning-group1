@@ -1,0 +1,43 @@
+"""Data loading and preparation utilities for Lab 1."""
+
+from .fashion_mnist import (
+    FASHION_MNIST_CLASS_MAPPING,
+    FASHION_MNIST_INPUT_DIM,
+    FASHION_MNIST_NUM_CLASSES,
+    check_split_integrity,
+    compute_pixel_intensity_statistics,
+    count_duplicate_images,
+    flatten_images,
+    get_class_mapping,
+    load_fashion_mnist_datasets,
+    load_processed_dataset,
+    normalize_images,
+    prepare_fashion_mnist_data,
+    processed_dataset_matches,
+    sample_stratified_training_subset,
+    save_processed_dataset,
+    split_train_validation,
+    summarize_split_class_distribution,
+    validate_prepared_tensors,
+)
+
+__all__ = [
+    "FASHION_MNIST_CLASS_MAPPING",
+    "FASHION_MNIST_INPUT_DIM",
+    "FASHION_MNIST_NUM_CLASSES",
+    "check_split_integrity",
+    "compute_pixel_intensity_statistics",
+    "count_duplicate_images",
+    "flatten_images",
+    "get_class_mapping",
+    "load_fashion_mnist_datasets",
+    "load_processed_dataset",
+    "normalize_images",
+    "prepare_fashion_mnist_data",
+    "processed_dataset_matches",
+    "sample_stratified_training_subset",
+    "save_processed_dataset",
+    "split_train_validation",
+    "summarize_split_class_distribution",
+    "validate_prepared_tensors",
+]

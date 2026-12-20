@@ -1,22 +1,22 @@
+"""Tests for the Lab 1 FashionMNIST processed-data contract."""
 
 from pathlib import Path
 
-import torch
 import pytest
-
+import torch
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 DATA_PATH = PROJECT_ROOT / "data" / "processed" / "fashionmnist_processed.pt"
 
 
 @pytest.fixture(scope="module")
-def du_lieu():
-    assert DATA_PATH.exists(), f"Không tìm thấy file dữ liệu: {DATA_PATH}"
+def processed_dataset() -> dict:
+    assert DATA_PATH.exists(), f"Processed dataset not found: {DATA_PATH}"
     return torch.load(DATA_PATH, map_location="cpu", weights_only=True)
 
 
-def test_cau_truc_tensor(du_lieu):
-    kich_thuoc = {
+def test_tensor_shapes(processed_dataset: dict) -> None:
+    expected_shapes = {
         "X_train": (48000, 784),
         "y_train": (48000,),
         "X_val": (12000, 784),
@@ -27,35 +27,35 @@ def test_cau_truc_tensor(du_lieu):
         "val_idx": (12000,),
     }
 
-    for ten, shape in kich_thuoc.items():
-        assert ten in du_lieu
-        assert tuple(du_lieu[ten].shape) == shape
+    for name, shape in expected_shapes.items():
+        assert name in processed_dataset
+        assert tuple(processed_dataset[name].shape) == shape
 
 
-def test_kieu_du_lieu(du_lieu):
-    for ten in ["X_train", "X_val", "X_test"]:
-        assert du_lieu[ten].dtype == torch.float32
+def test_tensor_dtypes(processed_dataset: dict) -> None:
+    for name in ("X_train", "X_val", "X_test"):
+        assert processed_dataset[name].dtype == torch.float32
 
-    for ten in ["y_train", "y_val", "y_test", "train_idx", "val_idx"]:
-        assert du_lieu[ten].dtype == torch.int64
-
-
-def test_gia_tri_dau_vao(du_lieu):
-    for ten in ["X_train", "X_val", "X_test"]:
-        x = du_lieu[ten]
-        assert torch.isfinite(x).all()
-        assert x.min() >= 0
-        assert x.max() <= 1
+    for name in ("y_train", "y_val", "y_test", "train_idx", "val_idx"):
+        assert processed_dataset[name].dtype == torch.int64
 
 
-def test_nhan_hop_le(du_lieu):
-    for ten in ["y_train", "y_val", "y_test"]:
-        y = du_lieu[ten]
-        assert y.min() >= 0
-        assert y.max() <= 9
+def test_input_value_range(processed_dataset: dict) -> None:
+    for name in ("X_train", "X_val", "X_test"):
+        images = processed_dataset[name]
+        assert torch.isfinite(images).all()
+        assert images.min() >= 0
+        assert images.max() <= 1
 
 
-def test_class_mapping(du_lieu):
+def test_labels_are_valid(processed_dataset: dict) -> None:
+    for name in ("y_train", "y_val", "y_test"):
+        labels = processed_dataset[name]
+        assert labels.min() >= 0
+        assert labels.max() <= 9
+
+
+def test_class_mapping(processed_dataset: dict) -> None:
     expected = {
         0: "T-shirt/top",
         1: "Trouser",
@@ -69,37 +69,31 @@ def test_class_mapping(du_lieu):
         9: "Ankle boot",
     }
 
-    assert du_lieu["class_mapping"] == expected
-    assert du_lieu["num_classes"] == 10
-    assert du_lieu["input_dim"] == 784
+    assert processed_dataset["class_mapping"] == expected
+    assert processed_dataset["num_classes"] == 10
+    assert processed_dataset["input_dim"] == 784
 
 
-def test_chia_chi_so_khong_trung_lap(du_lieu):
-    train_idx = du_lieu["train_idx"]
-    val_idx = du_lieu["val_idx"]
+def test_split_indices_have_no_overlap(processed_dataset: dict) -> None:
+    train_indices = processed_dataset["train_idx"]
+    validation_indices = processed_dataset["val_idx"]
 
-    assert train_idx.unique().numel() == 48000
-    assert val_idx.unique().numel() == 12000
+    assert train_indices.unique().numel() == 48000
+    assert validation_indices.unique().numel() == 12000
 
-    assert train_idx.min() >= 0
-    assert val_idx.min() >= 0
-    assert train_idx.max() < 60000
-    assert val_idx.max() < 60000
+    assert train_indices.min() >= 0
+    assert validation_indices.min() >= 0
+    assert train_indices.max() < 60000
+    assert validation_indices.max() < 60000
 
-    assert len(set(train_idx.tolist()) & set(val_idx.tolist())) == 0
+    assert len(set(train_indices.tolist()) & set(validation_indices.tolist())) == 0
 
-    tat_ca_chi_so = torch.sort(
-        torch.cat([train_idx, val_idx])
-    ).values
-
-    assert torch.equal(
-        tat_ca_chi_so,
-        torch.arange(60000, dtype=torch.int64),
-    )
+    all_indices = torch.sort(torch.cat([train_indices, validation_indices])).values
+    assert torch.equal(all_indices, torch.arange(60000, dtype=torch.int64))
 
 
-def test_thong_tin_tien_xu_ly(du_lieu):
-    assert du_lieu["random_state"] == 42
-    assert du_lieu["normalization"] == (
+def test_preprocessing_metadata(processed_dataset: dict) -> None:
+    assert processed_dataset["random_state"] == 42
+    assert processed_dataset["normalization"] == (
         "pixel / 255.0 (linear scaling, no mean/std learned from data)"
     )
