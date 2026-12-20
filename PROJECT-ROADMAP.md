@@ -6,7 +6,7 @@
 - **Detailed Plan**: Status legend; Lab 01 detailed roadmap (stages, tasks, dependencies, experiments, evaluation, testing, completion criteria); preliminary roadmaps for Lab 02, Lab 03, LLM Presentation, and Coursework; maintenance rules.
 - **References**: [`docs/LAB_1_PLAN.md`](docs/LAB_1_PLAN.md), [`.agents/rules/AGENT_AI.MD`](.agents/rules/AGENT_AI.MD), [`README.md`](README.md).
 - **Created**: 2026-12-20T12:52:00+07:00
-- **Last Updated**: 2026-12-20T12:52:00+07:00
+- **Last Updated**: 2026-12-20T13:45:00+07:00
 
 [STATUS: ACTIVE]
 
@@ -21,7 +21,7 @@
 
 **Progress rule:** A task may be marked `[x]` only after verification (files/outputs/command results reviewed). Unverified work remains `[ ]` or `[~]`.
 
-**Current overall state (verified 2026-12-20):** Lab 01 planning/docs exist (`docs/LAB_1_PLAN.md`) and the Lab 01 folder structure has been created. No Lab 01 implementation code, notebooks, configs, dataset downloads, experiments, or test runs have been completed.
+**Current overall state (verified 2026-12-20):** Lab 01 planning/docs exist (`docs/LAB_1_PLAN.md`). Data Foundation (Thư) has been implemented in `src/lab/lab_1/`: EDA notebook (`src/lab/lab_1/notebooks/01_fashionmnist_eda.ipynb`), data preprocessing/split pipeline, and local processed artifact (`data/processed/fashionmnist_processed.pt`, not committed) are present. Data pipeline unit tests were reported as passed (`7 passed in 4.96s`, 2026-12-20; not re-run in this session). Notebook was edited/executed successfully before the move to `notebooks/`; a full "Restart Kernel → Run All" confirmation on the new notebook path is still pending. MLP model/training, experiments, error analysis, and final test evaluation remain pending.
 
 ---
 
@@ -45,8 +45,8 @@
 | Stage | Description | Depends on | Status |
 |---|---|---|---|
 | S0 | Repository/lab structure & roadmap setup | — | `[~]` |
-| S1 | EDA & data understanding | S0 | `[ ]` |
-| S2 | Data pipeline & stratified split (48k/12k) | S1 | `[ ]` |
+| S1 | EDA & data understanding | S0 | `[~]` |
+| S2 | Data pipeline & stratified split (48k/12k) | S1 | `[~]` |
 | S3 | MLP (from-scratch, PyTorch) implementation | S0 | `[ ]` |
 | S4 | Baseline training & validation | S2, S3 | `[ ]` |
 | S5 | Hyperparameter experiments & tracking | S4 | `[ ]` |
@@ -60,25 +60,26 @@
 - [x] Create Lab 01 folder structure under `labs/lab01/` (directories only; no implementation files). *(Verified by local directory listing on 2026-12-20.)*
 - [x] Create course-wide `PROJECT-ROADMAP.md` at repository root. *(This file; verified by file creation on 2026-12-20.)*
 - [x] Update agent instructions to require roadmap maintenance. *(Verified by `AGENTS.md` update on 2026-12-20.)*
-- [ ] Confirm final Lab 01 working location/convention (`labs/lab01/` vs existing `src/lab/lab_1/`) and document the decision in `docs/DECISION_LOGS.md` before implementation.
+- [x] Confirm current Lab 01 working location for the active Data Foundation implementation (`labs/lab01/` vs existing `src/lab/lab_1/`) and document it in `docs/DECISION_LOGS.md`. *(Evidence: `docs/DECISION_LOGS.md` D-001 records `src/lab/lab_1/` as the current implementation location, consistent with existing repo structure/naming conventions; active Data Foundation work is in `src/lab/lab_1/`.)*
+- [x] Record current Lab 01 working structure and notebook location. *(Verified: active work under `src/lab/lab_1/`; EDA notebook at `src/lab/lab_1/notebooks/01_fashionmnist_eda.ipynb`; data pipeline test at `src/lab/lab_1/tests/test_data_pipeline.py`.)*
 - [ ] Define environment/dependency plan for Lab 01 (PyTorch, torchvision, sklearn, matplotlib, notebook tools) in `requirements.txt` when implementation begins.
 
-#### S1 — EDA & Data Visualization (Planned)
-- [ ] Load FashionMNIST training/test metadata (without committing downloaded data).
-- [ ] Document dataset structure, image shape, pixel range, and class labels (10 classes).
-- [ ] Check missing values / duplicate samples (record findings).
-- [ ] Visualize class distribution (train set).
-- [ ] Visualize sample images per class.
-- [ ] Analyze pixel intensity / brightness / contrast / sparsity distributions.
-- [ ] Perform multivariate analysis (flattened 784D representation; PCA 2D; explained variance; optional t-SNE).
-- [ ] Summarize EDA findings that inform preprocessing/modeling choices.
+#### S1 — EDA & Data Visualization (In progress)
+- [x] Load FashionMNIST training/test metadata (without committing downloaded data). *(Evidence: `src/lab/lab_1/notebooks/01_fashionmnist_eda.ipynb` loads FashionMNIST via torchvision; local raw data exists under `data/FashionMNIST/raw/` and is not committed.)*
+- [x] Document dataset structure, image shape, pixel range, and class labels (10 classes). *(Evidence: notebook data overview sections; processed metadata/tests confirm 10 classes, 28x28/784 input.)*
+- [x] Check missing values / duplicate samples (record findings). *(Evidence: notebook sections 4.3-4.5 include missing-value and duplicate checks with recorded findings.)*
+- [x] Visualize class distribution (train set). *(Evidence: notebook class distribution visualization section.)*
+- [x] Visualize sample images per class. *(Evidence: notebook sample image visualization section.)*
+- [x] Analyze pixel intensity / brightness / contrast / sparsity distributions. *(Evidence: notebook image statistics sections 6.1 brightness, 6.2 contrast, 6.4 class-wise stats/sparsity-related analysis.)*
+- [x] Perform multivariate analysis (flattened 784D representation; PCA 2D; explained variance; optional t-SNE). *(Evidence: notebook sections 7.2 PCA visualization, 7.3 explained variance, 7.4 t-SNE visualization, 7.5 class overlap analysis.)*
+- [x] Summarize EDA findings that inform preprocessing/modeling choices. *(Evidence: notebook includes class-overlap analysis and final handover/summary sections; full restart-run on new path still pending confirmation.)*
 
-#### S2 — Data Pipeline & Stratified Split (Planned)
-- [ ] Implement/define reproducible data loading/preprocessing pipeline (normalization, tensor conversion, flattening as needed for MLP).
-- [ ] Create **stratified** train/validation split from original 60,000 training samples: **48,000 train / 12,000 validation**.
-- [ ] Verify split stratification (class proportions preserved) and record split seed/config.
+#### S2 — Data Pipeline & Stratified Split (In progress)
+- [x] Implement/define reproducible data loading/preprocessing pipeline (normalization, tensor conversion, flattening as needed for MLP). *(Evidence: `src/lab/lab_1/notebooks/01_fashionmnist_eda.ipynb` preprocessing; `src/lab/lab_1/tests/test_data_pipeline.py` validates shapes/dtypes/values; local artifact `data/processed/fashionmnist_processed.pt`.)*
+- [x] Create **stratified** train/validation split from original 60,000 training samples: **48,000 train / 12,000 validation**. *(Evidence: notebook split section uses `train_test_split(..., stratify=...)`; tests confirm 48,000/12,000 sizes.)*
+- [~] Verify split stratification (class proportions preserved) and record split seed/config. *(Evidence: notebook notes ~10% per class in train/val and records `random_state=42`; tests confirm `random_state == 42` and split index integrity. No separate automated class-proportion assertion/check was found.)*
 - [ ] Create DataLoaders/batching strategy for train/val.
-- [ ] Reserve official 10,000 test set for final evaluation only (no tuning/selection on test).
+- [x] Reserve official 10,000 test set for final evaluation only (no tuning/selection on test). *(Evidence: processed artifact keeps `X_test/y_test` separate; tests validate official test size 10,000; no training/evaluation-on-test workflow implemented.)*
 
 #### S3 — MLP Implementation from Scratch (PyTorch) (Planned)
 - [ ] Implement MLP model class from scratch in PyTorch (no high-level prebuilt classifier model).
@@ -227,4 +228,5 @@
 |---|---|---|
 | 2026-12-20 | Created initial course roadmap; added detailed Lab 01 plan and preliminary sections for Lab 02/03, LLM Presentation, and Coursework. | Yes (file created and content reviewed locally) |
 | 2026-12-20 | Marked Lab 01 folder structure task complete after directory verification. | Yes (`find labs/lab01 -type d` output reviewed) |
+| 2026-12-20 | Updated Lab 01 Data Foundation progress (Thư): recorded EDA notebook implementation (`src/lab/lab_1/notebooks/01_fashionmnist_eda.ipynb`), local preprocessing/split artifact (`data/processed/fashionmnist_processed.pt`, not committed), and data pipeline unit tests (`7 passed in 4.96s`). Marked verified S1/S2 data-foundation checklist items; kept model/training/experiments/final eval pending. Noted notebook was executed before move and needs Restart Kernel → Run All confirmation on new path. | Yes (file inspection + `pytest src/lab/lab_1/tests/test_data_pipeline.py -q` result reviewed) |
 

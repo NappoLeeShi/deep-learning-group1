@@ -223,3 +223,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# FashionMNIST local data
+/data/FashionMNIST/raw/*
+!/data/FashionMNIST/raw/.gitkeep
+
+/data/processed/*
+!/data/processed/.gitkeep
