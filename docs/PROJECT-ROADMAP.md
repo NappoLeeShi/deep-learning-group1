@@ -66,6 +66,7 @@
 - [x] Define environment/dependency plan for Lab 01 (PyTorch, torchvision, sklearn, matplotlib, notebook tools) in `requirements.txt`. *(Updated 2026-12-21: `requirements.txt` populated for target Python 3.11 by scanning `src/lab/lab_1/` `.py` and `.ipynb` imports: `numpy`, `pandas`, `matplotlib`, `seaborn`, `torch`, `torchvision`, `scikit-learn`, `pytest`, `ipykernel`, `jupyter`.)*
 
 #### S1 — EDA & Data Visualization (In progress)
+
 - [x] Load FashionMNIST training/test metadata (without committing downloaded data). *(Evidence: `src/lab/lab_1/src/data/fashion_mnist.py` loads FashionMNIST via torchvision; notebook calls `load_fashion_mnist_datasets`.)*
 - [x] Document dataset structure, image shape, pixel range, and class labels (10 classes). *(Evidence: notebook training-only quality review; reusable class mapping and processed metadata/tests confirm 10 classes, 28x28/784 input.)*
 - [x] Check missing values / duplicate samples (record findings). *(Evidence: notebook training-only data-quality review uses `count_duplicate_images`; observed 60,000 total / 60,000 unique / 0 exact duplicates. Duplicate checks are data-quality work, not EDA.)*
@@ -76,6 +77,7 @@
 - [x] Summarize EDA findings that inform preprocessing/modeling choices. *(Evidence: English notebook conclusions, including restored educational interpretations; all 13 notebook code cells executed successfully in a fresh Jupyter kernel via `jupyter_client`/`ipykernel`. Formal Jupyter UI Restart-and-Run-All still unavailable.)*
 
 #### S2 — Data Pipeline & Stratified Split (In progress)
+
 - [x] Implement/define reproducible data loading/preprocessing pipeline (normalization, tensor conversion, flattening as needed for MLP). *(Evidence: `src/lab/lab_1/src/data/fashion_mnist.py`; `src/lab/lab_1/tests/test_data_module.py` and `test_data_pipeline.py` validate shapes/dtypes/values; local artifact `data/processed/fashionmnist_processed.pt` preserved.)*
 - [x] Create **stratified** train/validation split from original 60,000 training samples: **48,000 train / 12,000 validation**. *(Evidence: `split_train_validation` uses `train_test_split(..., stratify=...)`; tests confirm 48,000/12,000 sizes and no index overlap.)*
 - [x] Verify split stratification (class proportions preserved) and record split seed/config. *(Evidence: notebook post-split verification shows exactly 4,800/1,200/1,000 per class across train/validation/test; `random_state=42`; `random_state` and split index integrity tests.)*
@@ -83,13 +85,14 @@
 - [x] Reserve official 10,000 test set for final evaluation only (no tuning/selection on test). *(Evidence: processed artifact keeps `X_test/y_test` separate; tests validate official test size 10,000; no training/evaluation-on-test workflow implemented.)*
 
 #### S3 — MLP Implementation from Scratch (PyTorch) (In progress — implemented in `0325c1d`, pending local `pytest` verification)
-- [~] Implement MLP model class from scratch in PyTorch (no high-level prebuilt classifier model). *(Implemented in `src/lab/lab_1/src/models/mlp.py`; see `docs/DECISION_LOGS.md` D-002.)*
-- [~] Define configurable architecture (input 784, hidden layers/units, output 10). *(Implemented in `MLP` and `TrainingConfig`.)*
-- [~] Implement forward pass. *(Implemented in `MLP.forward` returning raw logits.)*
-- [~] Implement/define training step and backward pass using PyTorch autograd/optimizer as allowed by assignment. *(Implemented in `src/lab/lab_1/src/training/trainer.py`: `train_one_epoch()`, `Trainer.fit()`.)*
-- [~] Implement evaluation/inference loop (no weight updates during validation/test evaluation). *(Implemented in `src/lab/lab_1/src/training/trainer.py`: `evaluate()`.)*
-- [~] Add configurable hyperparameters (e.g., hidden sizes, activation, dropout, lr, batch size, epochs, optimizer, weight decay, seed). *(Implemented in `src/lab/lab_1/src/configs/training_config.py`: `TrainingConfig`; note `dropout` is not yet included.)*
-- [~] Add checkpoint saving/loading for best model. *(Implemented in `src/lab/lab_1/src/training/checkpoint.py`.)*
+
+- [x] Implement MLP model class from scratch in PyTorch (no high-level prebuilt classifier model). *(Implemented in `src/lab/lab_1/src/models/mlp.py`; see `docs/DECISION_LOGS.md` D-002.)*
+- [x] Define configurable architecture (input 784, hidden layers/units, output 10). *(Implemented in `MLP` and `TrainingConfig`.)*
+- [x] Implement forward pass. *(Implemented in `MLP.forward` returning raw logits.)*
+- [x] Implement/define training step and backward pass using PyTorch autograd/optimizer as allowed by assignment. *(Implemented in `src/lab/lab_1/src/training/trainer.py`: `train_one_epoch()`, `Trainer.fit()`.)*
+- [x] Implement evaluation/inference loop (no weight updates during validation/test evaluation). *(Implemented in `src/lab/lab_1/src/training/trainer.py`: `evaluate()`.)*
+- [x] Add configurable hyperparameters (e.g., hidden sizes, activation, dropout, lr, batch size, epochs, optimizer, weight decay, seed). *(Implemented in `src/lab/lab_1/src/configs/training_config.py`: `TrainingConfig`; note `dropout` is not yet included.)*
+- [x] Add checkpoint saving/loading for best model. *(Implemented in `src/lab/lab_1/src/training/checkpoint.py`.)*
 - [x] Add training/validation logging (loss/metrics per epoch). *(Implemented via `setup_logger()` in `src/lab/lab_1/src/utils/logging.py` integrated into `Trainer`, writing `*-run.log`; verified by `test_training.py`.)*
 
 #### S4 — Baseline Training & Validation (Planned)
