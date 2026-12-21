@@ -6,8 +6,7 @@ import pytest
 import torch
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
-DATA_PATH = PROJECT_ROOT / "data" / "processed" / "fashionmnist_processed.pt"
-
+DATA_PATH = PROJECT_ROOT / "src" / "lab" / "lab_1" / ".data" / "processed" / "fashionmnist_processed.pt"
 
 @pytest.fixture(scope="module")
 def processed_dataset() -> dict:

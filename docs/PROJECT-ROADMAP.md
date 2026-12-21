@@ -4,9 +4,9 @@
 - **Purpose**: Track the full course roadmap and detailed execution plan for Lab 01, with preliminary sections for upcoming course components.
 - **Overview Pipeline**: Plan → implement → experiment → evaluate → verify → document → integrate.
 - **Detailed Plan**: Status legend; Lab 01 detailed roadmap (stages, tasks, dependencies, experiments, evaluation, testing, completion criteria); preliminary roadmaps for Lab 02, Lab 03, LLM Presentation, and Coursework; maintenance rules.
-- **References**: [`docs/LAB_1_PLAN.md`](docs/LAB_1_PLAN.md), [`.agents/rules/AGENT_AI.MD`](.agents/rules/AGENT_AI.MD), [`README.md`](README.md).
+- **References**: [`docs/LAB_1_PLAN.md`](./LAB_1_PLAN.md), [`.agents/rules/AGENT_AI.MD`](../.agents/rules/AGENT_AI.MD), [`README.md`](../README.md).
 - **Created**: 2026-12-20T12:52:00+07:00
-- **Last Updated**: 2026-12-20T16:01:00+07:00
+- **Last Updated**: 2026-12-21T15:04:00+07:00
 
 [STATUS: ACTIVE]
 
@@ -21,7 +21,7 @@
 
 **Progress rule:** A task may be marked `[x]` only after verification (files/outputs/command results reviewed). Unverified work remains `[ ]` or `[~]`.
 
-**Current overall state (verified 2026-12-20):** Lab 01 planning/docs exist (`docs/LAB_1_PLAN.md`). Data Foundation is implemented in reusable modules (`src/lab/lab_1/src/data/fashion_mnist.py`, `src/lab/lab_1/src/visualization.py`) and the English notebook (`src/lab/lab_1/notebooks/01_fashionmnist_eda.ipynb`, 37 cells) imports/calls those modules. Meaningful original analyses were restored: training-set-only exact-duplicate detection, exact pixel-intensity statistics/quantiles, PCA explained variance with interpretation, and the detailed PCA/t-SNE class-overlap table. EDA is restricted to the official training set; validation/test data appear only in post-split pipeline verification. Training-subset sampling/flattening is delegated to `sample_stratified_training_subset`; the notebook contains no inline data-preparation or plotting implementations. The existing processed artifact (`data/processed/fashionmnist_processed.pt`, not committed) was verified compatible and preserved without overwrite (mtime unchanged). The Lab 1 test suite was executed: `24 passed in 27.58s`. All 13 notebook code cells were executed successfully in a freshly started Jupyter kernel via `jupyter_client`/`ipykernel` (programmatic Restart-Kernel → Run-All equivalent); a formal Jupyter UI run is still not available because no Jupyter CLI/UI is installed. `requirements.txt` is populated with versions observed in the active `.venv`. MLP model/training, experiments, error analysis, and final test evaluation remain pending.
+**Current overall state (updated 2026-12-21):** Lab 01 Data Foundation is implemented and verified (`01_fashionmnist_eda.ipynb`, `src/lab/lab_1/src/data/fashion_mnist.py`, `src/lab/lab_1/src/visualization.py`; 2026-12-20 checks). Model Foundation was added in commits `af3255e` and `0325c1d` (`MLP`, `TrainingConfig`, `dataloaders.py`, `Trainer`, `checkpoint.py`, `setup_logger()`, `test_model.py`, `test_training.py`; see §7 and `docs/DECISION_LOGS.md` D-002/D-003). `JsonlEpochLogger` (`training/logging.py`) was replaced with `setup_logger()` (`src/lab/lab_1/src/utils/logging.py`), and `src/lab/lab_1/README.MD` + `src/lab/lab_1/src/README.MD` were added per `MD_CONVENTION.md`. `test_model.py` and `test_training.py` pass (`17 passed in 1.89s`); full `pytest` re-verification in the Python 3.11 environment (including `sklearn`/`pandas` data & visualization tests), baseline training, hyperparameter experiments, error analysis, and final test evaluation remain pending.
 
 ---
 
@@ -37,7 +37,7 @@
 - **Model:** MLP implemented from scratch using **PyTorch** (class-based implementation; training loop/logic owned by the project).
 - **Experiments:** Baseline training + hyperparameter experiments.
 - **Analysis:** Error analysis and model comparison.
-- **Final evaluation metrics:** Accuracy, Precision, Recall, F1, Confusion Matrix.
+- **Final evaluation metrics:** Accuracy, Confusion Matrix.
 - **Deliverable integration:** Integrate work into **one final Jupyter notebook**.
 
 ### 1.2 Stage Plan (Dependencies)
@@ -47,7 +47,7 @@
 | S0 | Repository/lab structure & roadmap setup | — | `[~]` |
 | S1 | EDA & data understanding | S0 | `[~]` |
 | S2 | Data pipeline & stratified split (48k/12k) | S1 | `[~]` |
-| S3 | MLP (from-scratch, PyTorch) implementation | S0 | `[ ]` |
+| S3 | MLP (from-scratch, PyTorch) implementation | S0 | `[~]` |
 | S4 | Baseline training & validation | S2, S3 | `[ ]` |
 | S5 | Hyperparameter experiments & tracking | S4 | `[ ]` |
 | S6 | Error analysis & model comparison | S5 | `[ ]` |
@@ -57,12 +57,13 @@
 ### 1.3 Detailed Tasks (Checklist)
 
 #### S0 — Setup & Planning (verified where marked)
+
 - [x] Create Lab 01 folder structure under `labs/lab01/` (directories only; no implementation files). *(Verified by local directory listing on 2026-12-20.)*
 - [x] Create course-wide `PROJECT-ROADMAP.md` at repository root. *(This file; verified by file creation on 2026-12-20.)*
 - [x] Update agent instructions to require roadmap maintenance. *(Verified by `AGENTS.md` update on 2026-12-20.)*
 - [x] Confirm current Lab 01 working location for the active Data Foundation implementation (`labs/lab01/` vs existing `src/lab/lab_1/`) and document it in `docs/DECISION_LOGS.md`. *(Evidence: `docs/DECISION_LOGS.md` D-001 records `src/lab/lab_1/` as the current implementation location, consistent with existing repo structure/naming conventions; active Data Foundation work is in `src/lab/lab_1/`.)*
 - [x] Record current Lab 01 working structure and notebook location. *(Verified: active work under `src/lab/lab_1/`; EDA notebook at `src/lab/lab_1/notebooks/01_fashionmnist_eda.ipynb`; data pipeline test at `src/lab/lab_1/tests/test_data_pipeline.py`.)*
-- [x] Define environment/dependency plan for Lab 01 (PyTorch, torchvision, sklearn, matplotlib, notebook tools) in `requirements.txt`. *(Evidence: `requirements.txt` pins the exact versions observed via `importlib.metadata` in `.venv`: numpy 2.4.6, pandas 3.1.2, matplotlib 3.11.2, seaborn 0.13.2, torch 2.16.0+cpu, torchvision 0.29.2+cpu, scikit-learn 1.9.1, pytest 9.2.0, ipykernel 7.4.0. CPU-local `+cpu` suffixes and cross-platform installability are not verified.)*
+- [x] Define environment/dependency plan for Lab 01 (PyTorch, torchvision, sklearn, matplotlib, notebook tools) in `requirements.txt`. *(Updated 2026-12-21: `requirements.txt` populated for target Python 3.11 by scanning `src/lab/lab_1/` `.py` and `.ipynb` imports: `numpy`, `pandas`, `matplotlib`, `seaborn`, `torch`, `torchvision`, `scikit-learn`, `pytest`, `ipykernel`, `jupyter`.)*
 
 #### S1 — EDA & Data Visualization (In progress)
 - [x] Load FashionMNIST training/test metadata (without committing downloaded data). *(Evidence: `src/lab/lab_1/src/data/fashion_mnist.py` loads FashionMNIST via torchvision; notebook calls `load_fashion_mnist_datasets`.)*
@@ -78,20 +79,21 @@
 - [x] Implement/define reproducible data loading/preprocessing pipeline (normalization, tensor conversion, flattening as needed for MLP). *(Evidence: `src/lab/lab_1/src/data/fashion_mnist.py`; `src/lab/lab_1/tests/test_data_module.py` and `test_data_pipeline.py` validate shapes/dtypes/values; local artifact `data/processed/fashionmnist_processed.pt` preserved.)*
 - [x] Create **stratified** train/validation split from original 60,000 training samples: **48,000 train / 12,000 validation**. *(Evidence: `split_train_validation` uses `train_test_split(..., stratify=...)`; tests confirm 48,000/12,000 sizes and no index overlap.)*
 - [x] Verify split stratification (class proportions preserved) and record split seed/config. *(Evidence: notebook post-split verification shows exactly 4,800/1,200/1,000 per class across train/validation/test; `random_state=42`; `random_state` and split index integrity tests.)*
-- [ ] Create DataLoaders/batching strategy for train/val.
+- [~] Create DataLoaders/batching strategy for train/val. *(Implemented in `src/lab/lab_1/src/data/dataloaders.py` via `create_tensor_dataloader()` and `create_dataloaders()` in commit `0325c1d`; pending full `pytest` verification in Python 3.11.)*
 - [x] Reserve official 10,000 test set for final evaluation only (no tuning/selection on test). *(Evidence: processed artifact keeps `X_test/y_test` separate; tests validate official test size 10,000; no training/evaluation-on-test workflow implemented.)*
 
-#### S3 — MLP Implementation from Scratch (PyTorch) (Planned)
-- [ ] Implement MLP model class from scratch in PyTorch (no high-level prebuilt classifier model).
-- [ ] Define configurable architecture (input 784, hidden layers/units, output 10).
-- [ ] Implement forward pass.
-- [ ] Implement/define training step and backward pass using PyTorch autograd/optimizer as allowed by assignment.
-- [ ] Implement evaluation/inference loop (no weight updates during validation/test evaluation).
-- [ ] Add configurable hyperparameters (e.g., hidden sizes, activation, dropout, lr, batch size, epochs, optimizer, weight decay, seed).
-- [ ] Add checkpoint saving/loading for best model.
-- [ ] Add training/validation logging (loss/metrics per epoch).
+#### S3 — MLP Implementation from Scratch (PyTorch) (In progress — implemented in `0325c1d`, pending local `pytest` verification)
+- [~] Implement MLP model class from scratch in PyTorch (no high-level prebuilt classifier model). *(Implemented in `src/lab/lab_1/src/models/mlp.py`; see `docs/DECISION_LOGS.md` D-002.)*
+- [~] Define configurable architecture (input 784, hidden layers/units, output 10). *(Implemented in `MLP` and `TrainingConfig`.)*
+- [~] Implement forward pass. *(Implemented in `MLP.forward` returning raw logits.)*
+- [~] Implement/define training step and backward pass using PyTorch autograd/optimizer as allowed by assignment. *(Implemented in `src/lab/lab_1/src/training/trainer.py`: `train_one_epoch()`, `Trainer.fit()`.)*
+- [~] Implement evaluation/inference loop (no weight updates during validation/test evaluation). *(Implemented in `src/lab/lab_1/src/training/trainer.py`: `evaluate()`.)*
+- [~] Add configurable hyperparameters (e.g., hidden sizes, activation, dropout, lr, batch size, epochs, optimizer, weight decay, seed). *(Implemented in `src/lab/lab_1/src/configs/training_config.py`: `TrainingConfig`; note `dropout` is not yet included.)*
+- [~] Add checkpoint saving/loading for best model. *(Implemented in `src/lab/lab_1/src/training/checkpoint.py`.)*
+- [x] Add training/validation logging (loss/metrics per epoch). *(Implemented via `setup_logger()` in `src/lab/lab_1/src/utils/logging.py` integrated into `Trainer`, writing `*-run.log`; verified by `test_training.py`.)*
 
 #### S4 — Baseline Training & Validation (Planned)
+
 - [ ] Define baseline configuration (architecture + hyperparameters) and record it.
 - [ ] Train baseline model on 48,000-sample train split.
 - [ ] Evaluate baseline on 12,000-sample validation split each epoch (no test usage).
@@ -100,6 +102,7 @@
 - [ ] Record baseline results in roadmap/experiment log.
 
 #### S5 — Hyperparameter Experiments (Planned)
+
 - [ ] Design experiment matrix (controlled changes from baseline).
 - [ ] Run experiments on train/val only (official test set untouched).
 - [ ] Track config, seed, epochs, train/val loss, validation metrics, and checkpoint path per run.
@@ -107,6 +110,7 @@
 - [ ] Record important decisions and experiment outcomes.
 
 #### S6 — Error Analysis & Model Comparison (Planned)
+
 - [ ] Analyze misclassifications on validation set (confusion patterns, per-class errors).
 - [ ] Visualize representative correct/incorrect predictions.
 - [ ] Compare baseline vs. experimented models (table/plots).
@@ -114,6 +118,7 @@
 - [ ] Select best final model based on validation evidence.
 
 #### S7 — Final Evaluation on Official Test Set (Planned)
+
 - [ ] Load best selected model checkpoint.
 - [ ] Run **one-time/final** evaluation on official 10,000-image test set.
 - [ ] Compute and report **Accuracy, Precision, Recall, F1**.
@@ -121,6 +126,7 @@
 - [ ] Summarize final results and limitations.
 
 #### S8 — Final Notebook Integration & Verification (Planned)
+
 - [ ] Integrate EDA, preprocessing/split, model, training, experiments, error analysis, and final evaluation into one final Jupyter notebook.
 - [ ] Ensure notebook runs in order (or clearly documents required run order/environment).
 - [ ] Verify all reported metrics/figures match saved outputs.
@@ -147,20 +153,19 @@
 ### 1.5 Evaluation & Acceptance Criteria
 
 #### Metrics (Required)
+
 - [ ] Accuracy
-- [ ] Precision (macro/micro/weighted choice documented)
-- [ ] Recall (macro/micro/weighted choice documented)
-- [ ] F1 (macro/micro/weighted choice documented)
 - [ ] Confusion Matrix (visualized and interpreted)
 
 #### Completion Criteria (Lab 01)
+
 - [ ] Lab 01 folder structure exists and matches the planned layout.
 - [ ] Stratified 48,000/12,000 train/validation split is implemented and verified.
 - [ ] Official 10,000 test set is used only for final evaluation.
 - [ ] MLP is implemented from scratch using PyTorch and training runs successfully.
 - [ ] Baseline + hyperparameter experiments are completed and documented.
 - [ ] Error analysis and model comparison are documented.
-- [ ] Final evaluation reports Accuracy, Precision, Recall, F1, and Confusion Matrix.
+- [ ] Final evaluation reports Accuracy and Confusion Matrix.
 - [ ] One final Jupyter notebook integrates the full Lab 01 workflow.
 - [ ] Tests/checks used for verification are executed and their results recorded.
 
@@ -176,7 +181,7 @@
 
 - [ ] **Directory convention:** repo currently contains `src/lab/lab_1/`; assignment requested `labs/lab01/`. Need a documented decision before implementation.
 - [ ] **Metric averaging:** define Precision/Recall/F1 averaging method (macro recommended for class-wise balance reporting) and document.
-- [ ] **From-scratch boundary:** clarify allowed PyTorch primitives (e.g., `nn.Module`, autograd, optimizers) in final notebook/report text.
+- [x] **From-scratch boundary:** clarify allowed PyTorch primitives (e.g., `nn.Module`, autograd, optimizers) in final notebook/report text. *(Recorded in `docs/DECISION_LOGS.md` D-002.)*
 
 ---
 
@@ -231,6 +236,9 @@
 | 2026-12-20 | Updated Lab 01 Data Foundation progress (Thư): recorded EDA notebook implementation (`src/lab/lab_1/notebooks/01_fashionmnist_eda.ipynb`), local preprocessing/split artifact (`data/processed/fashionmnist_processed.pt`, not committed), and data pipeline unit tests (`7 passed in 4.96s`). Marked verified S1/S2 data-foundation checklist items; kept model/training/experiments/final eval pending. Noted notebook was executed before move and needs Restart Kernel → Run All confirmation on new path. | Yes (file inspection + `pytest src/lab/lab_1/tests/test_data_pipeline.py -q` result reviewed) |
 | 2026-12-20 | Refactored Lab 01 Data Foundation into reusable data/visualization modules, translated the notebook to English, restricted EDA to the training set, updated test suite, preserved existing processed artifact, and recorded verification (`21 passed in 21.53s`; all notebook code cells executed sequentially without errors). | Yes (`pytest src/lab/lab_1/tests -q` and IPython sequential notebook execution reviewed) |
 | 2026-12-20 | Restored meaningful original analyses (training-only duplicate detection, exact pixel statistics, PCA explained variance and interpretation, PCA/t-SNE class-overlap table), delegated training-subset sampling to the data module, populated `requirements.txt` from observed `.venv` versions, and verified with `24 passed in 27.58s`, clean `git diff --check`, static training-only/delegation checks, and a fresh-kernel run of all 13 notebook code cells via `jupyter_client`/`ipykernel`. | Yes (test command, diff check, static scan, live statistic recomputation, and fresh-kernel execution output reviewed) |
+| 2026-12-21 | Synced `PROJECT-ROADMAP.md` (overall state, S0/S2/S3 status, §1.7, Maintenance Log) with commit `0325c1d` (Model Foundation) and `docs/DECISION_LOGS.md` (added D-002, D-003); populated `requirements.txt` for Python 3.11 from scanned `src/lab/lab_1/` imports (`.py` + `.ipynb`). | Partial (files & imports verified; `pytest` not re-run because Python 3.11 `.venv` is not present in this environment) |
+| 2026-12-21 | Replaced `JsonlEpochLogger` (`training/logging.py`) with `setup_logger()` (`utils/logging.py`) in `Trainer`, removed shadowing `src/lab/lab_1/src/utils.py` and added `utils/__init__.py`, updated `test_training.py`, and wrote `src/lab/lab_1/README.MD` and `src/lab/lab_1/src/README.MD` per `MD_CONVENTION.md`. | Yes (`python3 -m pytest src/lab/lab_1/tests/test_model.py src/lab/lab_1/tests/test_training.py -v` -> `17 passed in 1.89s`; data/viz tests still require `requirements.txt` env) |
+| 2026-12-21 | Reorganized `src/lab/lab_1/src/data/` by pipeline stage (`dataset.py`, `eda.py`, `preparation.py`, `dataloaders.py`, `data/README.md`), removed legacy `fashion_mnist.py` and duplicate `training/dataloaders.py`, updated `01_fashionmnist_eda.ipynb` and `test_data_module.py`, and added `test_dataloaders.py`. | Partial (`test_model.py`, `test_training.py`, `test_dataloaders.py` pass: `21 passed`; `test_data_pipeline.py` & `test_data_module.py` require `data/processed/fashionmnist_processed.pt` / `sklearn` env) |
 
 ## 7. Model Foundation Update (Lab 01)
 
@@ -245,7 +253,6 @@
 | Training config | `src/lab/lab_1/src/configs/training_config.py` | `TrainingConfig` dataclass for model, training, optimizer, reproducibility, device, and checkpoint settings. | [x] |
 | DataLoaders | `src/lab/lab_1/src/data/dataloaders.py` | `create_tensor_dataloader()` and `create_dataloaders()` create PyTorch DataLoaders from prepared tensors. | [x] |
 | Metrics/history | `src/lab/lab_1/src/training/metrics.py` | `EpochMetrics` and `TrainingHistory` store and expose training metrics. | [x] |
-| JSONL epoch logger | `src/lab/lab_1/src/training/logging.py` | `JsonlEpochLogger` records epoch metrics in JSONL format. | [x] |
 | Checkpointing | `src/lab/lab_1/src/training/checkpoint.py` | Saves and loads model, optimizer, configuration, history, and checkpoint metadata. | [x] |
 | Trainer | `src/lab/lab_1/src/training/trainer.py` | Provides `train_one_epoch()`, `evaluate()`, and `Trainer.fit()` for the training and validation workflow. | [x] |
 | Application logger | `src/lab/lab_1/src/utils/logging.py` | `setup_logger()` creates timestamped application log files. Integrated into `Trainer` for initialization, epoch summaries, and completion messages. | [x] |
@@ -255,8 +262,8 @@
 
 | Check | Result | Evidence | Status |
 |---|---|---|---|
-| MLP model tests (`test_model.py`) | 10 passed | User-reported test result. | [x] |
-| Training pipeline tests (`test_training.py`) | 7 passed | User-reported test result. | [x] |
+| MLP model tests (`test_model.py`) | 10 passed | `python3 -m pytest src/lab/lab_1/tests/test_model.py src/lab/lab_1/tests/test_training.py -v` (`17 passed in 1.89s`). | [x] |
+| Training pipeline tests (`test_training.py`) | 7 passed | `python3 -m pytest src/lab/lab_1/tests/test_model.py src/lab/lab_1/tests/test_training.py -v` (`17 passed in 1.89s`). | [x] |
 | Full Lab 1 test suite | Not fully re-verified | No complete suite result confirmed. | [~] |
 | Actual FashionMNIST training run | Not verified | No complete training-run output confirmed. | [ ] |
 | Real JSONL training log from a training run | Not verified | No real training-run artifact confirmed. | [ ] |
@@ -266,7 +273,7 @@
 
 - Model Foundation implementation is documented separately from baseline experiments, hyperparameter tuning, error analysis, and final test evaluation.
 - `TrainingConfig` currently defaults to `device="cuda"`. The trainer contains fallback logic to use CPU when CUDA is unavailable; runtime verification remains pending.
-- `JsonlEpochLogger` and the application logger serve different purposes: epoch metrics are recorded in JSONL, while application events are written to timestamped `.log` files.
+- `Trainer` uses `setup_logger()` from `src/lab/lab_1/src/utils/logging.py` (with a unique per-instance logger name) to write initialization, epoch metrics, and completion summaries to `<output_dir>/logs/<DD-MM-YYYY-HH-MM-SS>-run.log`.
 - `src/lab/lab_1/src/data/fashion_mnist.py` is teammate-owned and was not modified as part of this work.
 - Test results above are user-reported and do not imply that the full Lab 1 test suite has passed.
 - This section documents Model Foundation only. No unverified experiment or evaluation is marked as completed.

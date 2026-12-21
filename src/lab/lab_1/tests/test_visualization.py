@@ -9,7 +9,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 
-from src.lab.lab_1.src.visualization import (  # noqa: E402
+from src.lab.lab_1.src.utils.visualization import (  # noqa: E402
     compute_image_statistics,
     plot_brightness_distribution,
     plot_class_distribution,

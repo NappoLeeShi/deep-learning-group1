@@ -11,7 +11,6 @@ from torch.utils.data import DataLoader
 
 from src.lab.lab_1.src.configs.training_config import TrainingConfig
 from src.lab.lab_1.src.utils.logging import setup_logger
-from .logging import JsonlEpochLogger
 from .metrics import EpochMetrics, TrainingHistory
 
 
@@ -152,9 +151,17 @@ class Trainer:
 
         self.history = TrainingHistory(records=[])
 
-        self.logger = JsonlEpochLogger(
-            self.output_dir / "logs" / "train_log.jsonl",
-            log_every_n_epochs=config.log_every_n_epochs,
+        self.logger = setup_logger(
+            name=f"lab1.trainer.{id(self)}",
+            log_dir=self.output_dir / "logs",
+        )
+        self.logger.info(
+            "Initialized Trainer | device=%s | epochs=%d | optimizer=%s | lr=%s | output_dir=%s",
+            self.device,
+            self.config.epochs,
+            self.config.optimizer_name,
+            self.config.learning_rate,
+            self.output_dir,
         )
 
     def _get_checkpoint_metric(self, metrics: EpochMetrics) -> float:
@@ -233,13 +240,26 @@ class Trainer:
                 self.history.best_metric = best_metric
                 self.history.best_epoch = best_epoch
 
-            # Log at the configured interval, and always log the final
-            # epoch or an epoch that produces a new best checkpoint.
-            self.logger.log(
-                metrics.to_dict(),
-                epoch=epoch,
-                force=improved or epoch == self.config.epochs,
+            # Log sau một khoảng nhất định, và luôn trả về log đầu tiên hoặc epoch cuối
+            should_log = (
+                epoch == 1
+                or epoch % self.config.log_every_n_epochs == 0
+                or improved
+                or epoch == self.config.epochs
             )
+            if should_log:
+                self.logger.info(
+                    "Epoch [%d/%d] | train_loss=%.4f | train_acc=%.4f | val_loss=%.4f | val_acc=%.4f | lr=%.6g | elapsed=%.2fs%s",
+                    epoch,
+                    self.config.epochs,
+                    train_loss,
+                    train_accuracy,
+                    val_loss,
+                    val_accuracy,
+                    learning_rate,
+                    elapsed,
+                    " | best=True" if improved else "",
+                )
 
             # Save the latest model after every epoch.
             save_checkpoint(
@@ -273,5 +293,11 @@ class Trainer:
                 f"Val Loss: {val_loss:.4f} | "
                 f"Val Acc: {val_accuracy:.4f}"
             )
+
+        self.logger.info(
+            "Training completed | best_epoch=%s | best_metric=%s",
+            best_epoch,
+            f"{best_metric:.4f}" if best_metric is not None else "None",
+        )
 
         return self.history

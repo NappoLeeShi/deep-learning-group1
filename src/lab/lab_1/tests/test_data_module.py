@@ -6,15 +6,19 @@ import numpy as np
 import pytest
 import torch
 
-from src.lab.lab_1.src.data.fashion_mnist import (
-    check_split_integrity,
+from src.lab.lab_1.src import data as data_pkg
+from src.lab.lab_1.src.data.dataset import get_class_mapping
+from src.lab.lab_1.src.data.eda import (
     compute_pixel_intensity_statistics,
     count_duplicate_images,
+    sample_stratified_training_subset,
+)
+from src.lab.lab_1.src.data.preparation import (
+    check_split_integrity,
     flatten_images,
     normalize_images,
     prepare_fashion_mnist_data,
     processed_dataset_matches,
-    sample_stratified_training_subset,
     save_processed_dataset,
     split_train_validation,
     summarize_split_class_distribution,
@@ -208,3 +212,9 @@ def test_summarize_split_class_distribution() -> None:
     }
     assert rows[1]["train"] == 1
     assert rows[1]["validation"] == 1
+
+
+def test_data_package_reexports_stage_symbols() -> None:
+    assert data_pkg.get_class_mapping is get_class_mapping
+    assert data_pkg.count_duplicate_images is count_duplicate_images
+    assert data_pkg.prepare_fashion_mnist_data is prepare_fashion_mnist_data

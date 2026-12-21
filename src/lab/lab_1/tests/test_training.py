@@ -1,8 +1,6 @@
 
 """Tests for the MLP training pipeline."""
 
-import json
-
 import pytest
 import torch
 from torch.utils.data import DataLoader, TensorDataset
@@ -175,22 +173,18 @@ def test_trainer_fit_creates_outputs(
     assert (tmp_path / "checkpoints" / "last.pt").exists()
     assert (tmp_path / "checkpoints" / "best.pt").exists()
 
-    log_path = tmp_path / "logs" / "train_log.jsonl"
-    assert log_path.exists()
+    log_files = list((tmp_path / "logs").glob("*-run.log"))
+    assert len(log_files) == 1
 
-    records = [
-        json.loads(line)
-        for line in log_path.read_text(encoding="utf-8").splitlines()
-    ]
-
-    assert len(records) >= 2
-    assert records[-1]["epoch"] == config.epochs
-
-    for record in records:
-        assert "train_loss" in record
-        assert "val_loss" in record
-        assert "train_accuracy" in record
-        assert "val_accuracy" in record
+    log_text = log_files[0].read_text(encoding="utf-8")
+    assert "Initialized Trainer" in log_text
+    assert "Epoch [1/3]" in log_text
+    assert "Epoch [3/3]" in log_text
+    assert "train_loss=" in log_text
+    assert "val_loss=" in log_text
+    assert "train_acc=" in log_text
+    assert "val_acc=" in log_text
+    assert "Training completed" in log_text
 
 
 def test_load_checkpoint_restores_model(
