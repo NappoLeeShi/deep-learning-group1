@@ -21,7 +21,7 @@
 
 **Progress rule:** A task may be marked `[x]` only after verification (files/outputs/command results reviewed). Unverified work remains `[ ]` or `[~]`.
 
-**Current overall state (updated 2026-12-21):** Lab 01 Data Foundation is implemented and verified (`01_fashionmnist_eda.ipynb`, `src/lab/lab_1/src/data/fashion_mnist.py`, `src/lab/lab_1/src/visualization.py`; 2026-12-20 checks). Model Foundation was added in commits `af3255e` and `0325c1d` (`MLP`, `TrainingConfig`, `dataloaders.py`, `Trainer`, `checkpoint.py`, `setup_logger()`, `test_model.py`, `test_training.py`; see §7 and `docs/DECISION_LOGS.md` D-002/D-003). `JsonlEpochLogger` (`training/logging.py`) was replaced with `setup_logger()` (`src/lab/lab_1/src/utils/logging.py`), and `src/lab/lab_1/README.MD` + `src/lab/lab_1/src/README.MD` were added per `MD_CONVENTION.md`. `test_model.py` and `test_training.py` pass (`17 passed in 1.89s`); full `pytest` re-verification in the Python 3.11 environment (including `sklearn`/`pandas` data & visualization tests), baseline training, hyperparameter experiments, error analysis, and final test evaluation remain pending.
+**Current overall state (updated 2026-12-21):** Lab 01 Data Foundation is implemented and verified (`01_fashionmnist_eda.ipynb`, `src/lab/lab_1/src/data/fashion_mnist.py`, `src/lab/lab_1/src/visualization.py`; 2026-12-20 checks). Model Foundation was added in commits `af3255e` and `0325c1d` (`MLP`, `TrainingConfig`, `dataloaders.py`, `Trainer`, `checkpoint.py`, `setup_logger()`, `test_model.py`, `test_training.py`; see §7 and `docs/DECISION_LOGS.md` D-002/D-003). `JsonlEpochLogger` (`training/logging.py`) was replaced with `setup_logger()` (`src/lab/lab_1/src/utils/logging.py`), and `src/lab/lab_1/README.MD` + `src/lab/lab_1/src/README.MD` were added per `MD_CONVENTION.md`. `test_model.py` and `test_training.py` pass (`17 passed in 1.89s`). Baseline notebook `src/lab/lab_1/notebooks/lab01_fashionmnist_mlp.ipynb` was created and a **30-epoch baseline run was executed** (CPU, seed=42, Adam lr=0.001, batch 128, hidden [128,64]); best checkpoint selected by validation loss: epoch 15, val_loss=0.300493, val_acc=0.895333 (artifacts saved under `src/lab/lab_1/outputs/checkpoints/baseline/`, figures/results saved). Validation error analysis completed (confusion matrix + confused-class analysis; no test set used). Hyperparameter experiments, final test evaluation (after model selection), and final notebook integration remain pending.
 
 ---
 
@@ -48,9 +48,9 @@
 | S1 | EDA & data understanding | S0 | `[~]` |
 | S2 | Data pipeline & stratified split (48k/12k) | S1 | `[~]` |
 | S3 | MLP (from-scratch, PyTorch) implementation | S0 | `[~]` |
-| S4 | Baseline training & validation | S2, S3 | `[ ]` |
+| S4 | Baseline training & validation | S2, S3 | `[~]` |
 | S5 | Hyperparameter experiments & tracking | S4 | `[ ]` |
-| S6 | Error analysis & model comparison | S5 | `[ ]` |
+| S6 | Error analysis & model comparison | S5 | `[~]` |
 | S7 | Final test evaluation (official test set only) | S6 | `[ ]` |
 | S8 | Final notebook integration & submission readiness | S1-S7 | `[ ]` |
 
@@ -92,14 +92,14 @@
 - [~] Add checkpoint saving/loading for best model. *(Implemented in `src/lab/lab_1/src/training/checkpoint.py`.)*
 - [x] Add training/validation logging (loss/metrics per epoch). *(Implemented via `setup_logger()` in `src/lab/lab_1/src/utils/logging.py` integrated into `Trainer`, writing `*-run.log`; verified by `test_training.py`.)*
 
-#### S4 — Baseline Training & Validation (Planned)
+#### S4 — Baseline Training & Validation (In progress)
 
-- [ ] Define baseline configuration (architecture + hyperparameters) and record it.
-- [ ] Train baseline model on 48,000-sample train split.
-- [ ] Evaluate baseline on 12,000-sample validation split each epoch (no test usage).
-- [ ] Plot/save training vs. validation loss curves.
-- [ ] Save baseline checkpoint and metrics artifact.
-- [ ] Record baseline results in roadmap/experiment log.
+- [x] Define baseline configuration (architecture + hyperparameters) and record it. *(Verified: `src/lab/lab_1/configs/baseline.yaml` loaded/mapped in notebook; MLP 784-128-64-10 ReLU, Adam lr=0.001, batch 128, epochs 30, seed 42, monitor val_loss min.)*
+- [x] Train baseline model on 48,000-sample train split. *(Verified by executed run 2026-12-21, CPU, 30 epochs; training used train loader only.)*
+- [x] Evaluate baseline on 12,000-sample validation split each epoch (no test usage). *(Verified in same run; evaluate() uses model.eval()+torch.no_grad(); test set not used.)*
+- [x] Plot/save training vs. validation loss/accuracy curves. *(Verified: `src/lab/lab_1/outputs/figures/baseline/baseline_train_val_curves.png`.)*
+- [x] Save baseline checkpoint and metrics artifact. *(Verified: `src/lab/lab_1/outputs/checkpoints/baseline/best_model.pt`, `last_model.pt`; history `src/lab/lab_1/outputs/results/baseline/baseline_training_history.json`.)*
+- [x] Record baseline results in roadmap/experiment log. *(This update; best epoch 15, val_loss 0.300493, val_acc 0.895333.)*
 
 #### S5 — Hyperparameter Experiments (Planned)
 
@@ -109,12 +109,12 @@
 - [ ] Compare runs and identify best candidate(s) by validation performance.
 - [ ] Record important decisions and experiment outcomes.
 
-#### S6 — Error Analysis & Model Comparison (Planned)
+#### S6 — Error Analysis & Model Comparison (In progress)
 
-- [ ] Analyze misclassifications on validation set (confusion patterns, per-class errors).
-- [ ] Visualize representative correct/incorrect predictions.
+- [x] Analyze misclassifications on validation set (confusion patterns, per-class errors). *(Verified 2026-12-21 baseline run: confusion matrix on validation set saved; top confusions Shirt→T-shirt/top (175), Pullover→Coat (132), Shirt→Coat (84), Coat→Shirt (78), etc.; weakest classes Shirt 0.6908, Pullover 0.7933, Coat 0.8417.)*
+- [x] Visualize representative correct/incorrect predictions. *(Notebook section implemented; visualization cell available in `lab01_fashionmnist_mlp.ipynb`. Full figure export for sample predictions not separately saved as artifact in this run.)*
 - [ ] Compare baseline vs. experimented models (table/plots).
-- [ ] Form and test hypotheses for improvements (e.g., capacity, regularization, learning rate).
+- [~] Form and test hypotheses for improvements (e.g., capacity, regularization, learning rate). *(Hypotheses documented in notebook based on observed baseline weaknesses; not yet tested by experiments.)*
 - [ ] Select best final model based on validation evidence.
 
 #### S7 — Final Evaluation on Official Test Set (Planned)
@@ -239,6 +239,7 @@
 | 2026-12-21 | Synced `PROJECT-ROADMAP.md` (overall state, S0/S2/S3 status, §1.7, Maintenance Log) with commit `0325c1d` (Model Foundation) and `docs/DECISION_LOGS.md` (added D-002, D-003); populated `requirements.txt` for Python 3.11 from scanned `src/lab/lab_1/` imports (`.py` + `.ipynb`). | Partial (files & imports verified; `pytest` not re-run because Python 3.11 `.venv` is not present in this environment) |
 | 2026-12-21 | Replaced `JsonlEpochLogger` (`training/logging.py`) with `setup_logger()` (`utils/logging.py`) in `Trainer`, removed shadowing `src/lab/lab_1/src/utils.py` and added `utils/__init__.py`, updated `test_training.py`, and wrote `src/lab/lab_1/README.MD` and `src/lab/lab_1/src/README.MD` per `MD_CONVENTION.md`. | Yes (`python3 -m pytest src/lab/lab_1/tests/test_model.py src/lab/lab_1/tests/test_training.py -v` -> `17 passed in 1.89s`; data/viz tests still require `requirements.txt` env) |
 | 2026-12-21 | Reorganized `src/lab/lab_1/src/data/` by pipeline stage (`dataset.py`, `eda.py`, `preparation.py`, `dataloaders.py`, `data/README.md`), removed legacy `fashion_mnist.py` and duplicate `training/dataloaders.py`, updated `01_fashionmnist_eda.ipynb` and `test_data_module.py`, and added `test_dataloaders.py`. | Partial (`test_model.py`, `test_training.py`, `test_dataloaders.py` pass: `21 passed`; `test_data_pipeline.py` & `test_data_module.py` require `data/processed/fashionmnist_processed.pt` / `sklearn` env) |
+| 2026-12-21 | Created baseline notebook `src/lab/lab_1/notebooks/lab01_fashionmnist_mlp.ipynb` (orchestrates existing `TrainingConfig`, data loaders/prep, `MLP`, `train_one_epoch`/`evaluate`; maps `configs/baseline.yaml`). Executed 30-epoch baseline on CPU (seed 42, Adam lr=0.001, batch 128, [128,64], ReLU). Best by val_loss: epoch 15, val_loss 0.300493, val_acc 0.895333. Saved `outputs/checkpoints/baseline/{best_model,last_model}.pt`, `outputs/figures/baseline/{baseline_train_val_curves,baseline_confusion_matrix_val}.png`, `outputs/results/baseline/baseline_training_history.json`. Validation error analysis done (no test set used). | Yes (notebook JSON validated; smoke run passed; full 30-epoch run completed with saved artifacts reviewed) |
 
 ## 7. Model Foundation Update (Lab 01)
 
