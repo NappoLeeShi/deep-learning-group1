@@ -51,7 +51,7 @@
 | S4 | Baseline training & validation | S2, S3 | `[~]` |
 | S5 | Hyperparameter experiments & tracking | S4 | `[ ]` |
 | S6 | Error analysis & model comparison | S5 | `[~]` |
-| S7 | Final test evaluation (official test set only) | S6 | `[ ]` |
+| S7 | Final test evaluation (official test set only) | S6 | `[~]` |
 | S8 | Final notebook integration & submission readiness | S1-S7 | `[ ]` |
 
 ### 1.3 Detailed Tasks (Checklist)
@@ -99,7 +99,7 @@
 - [x] Evaluate baseline on 12,000-sample validation split each epoch (no test usage). *(Verified in same run; evaluate() uses model.eval()+torch.no_grad(); test set not used.)*
 - [x] Plot/save training vs. validation loss/accuracy curves. *(Verified: `src/lab/lab_1/outputs/figures/baseline/baseline_train_val_curves.png`.)*
 - [x] Save baseline checkpoint and metrics artifact. *(Verified: `src/lab/lab_1/outputs/checkpoints/baseline/best_model.pt`, `last_model.pt`; history `src/lab/lab_1/outputs/results/baseline/baseline_training_history.json`.)*
-- [x] Record baseline results in roadmap/experiment log. *(This update; best epoch 15, val_loss 0.300493, val_acc 0.895333.)*
+- [x] Record baseline results in roadmap/experiment log. *(Corrected 2026-12-23: best epoch 17, val_loss 0.308137, val_acc 0.8945. Verified by recomputing validation metrics from `outputs/checkpoints/baseline/best_model.pt` and matching `outputs/results/baseline/baseline_training_history.json` and `lab01_experiments_report.ipynb`. The earlier values "epoch 15, val_loss 0.300493" could not be traced to any file.)*
 
 #### S5 — Hyperparameter Experiments (Planned)
 
@@ -117,13 +117,16 @@
 - [~] Form and test hypotheses for improvements (e.g., capacity, regularization, learning rate). *(Hypotheses documented in notebook based on observed baseline weaknesses; not yet tested by experiments.)*
 - [ ] Select best final model based on validation evidence.
 
-#### S7 — Final Evaluation on Official Test Set (Planned)
+#### S7 — Final Evaluation on Official Test Set (In progress)
 
-- [ ] Load best selected model checkpoint.
-- [ ] Run **one-time/final** evaluation on official 10,000-image test set.
-- [ ] Compute and report **Accuracy, Precision, Recall, F1**.
-- [ ] Generate and visualize **Confusion Matrix**.
-- [ ] Summarize final results and limitations.
+Best model: `exp008` (`outputs/checkpoints/experiments/exp008/best_model.pt`, epoch 17), selected by the lowest validation `val_loss` in `lab01_experiments_report.ipynb` (team decision confirmed in chat on 2026-12-22). Test set evaluated once with `macro` averaging.
+
+- [x] Load best selected model checkpoint. *(Verified 2026-12-23: recomputed validation `val_loss=0.287032`, `val_acc=0.900583`, matching the report notebook.)*
+- [x] Run **one-time/final** evaluation on official 10,000-image test set. *(Verified 2026-12-23: `outputs/results/final/exp008_test_metrics.json` created. Re-running is blocked by design; the script refuses to overwrite the file.)*
+- [x] Compute and report **Accuracy, Precision, Recall, F1**. *(Verified 2026-12-23: test accuracy 0.8838, precision macro 0.8840, recall macro 0.8838, F1 macro 0.8837.)*
+- [x] Generate and visualize **Confusion Matrix**. *(Verified 2026-12-23: `outputs/figures/final/exp008_confusion_matrix_test.png`. Matrix row sums and per-class recall are consistent with the saved JSON.)*
+- [x] Demo on test set. *(Verified 2026-12-23: `outputs/figures/final/exp008_demo_test_samples.png` (first 12 test images, 12/12 correct) and `outputs/figures/final/exp008_demo_test_wrong_predictions.png` (first 12 misclassified test images, 1,162 errors total).)*
+- [ ] Summarize final results and limitations. *(Pending: write the S7 summary for the final notebook. Known limitations: validation accuracy (0.9006) is higher than test accuracy (0.8838) because validation was used for model selection; Shirt is the weakest class (F1 0.708); exp002 history duplicates exp001 and exp008.yaml has a wrong `name` field, which are open issues for the experiments section.)*
 
 #### S8 — Final Notebook Integration & Verification (Planned)
 
@@ -240,6 +243,7 @@
 | 2026-12-21 | Replaced `JsonlEpochLogger` (`training/logging.py`) with `setup_logger()` (`utils/logging.py`) in `Trainer`, removed shadowing `src/lab/lab_1/src/utils.py` and added `utils/__init__.py`, updated `test_training.py`, and wrote `src/lab/lab_1/README.MD` and `src/lab/lab_1/src/README.MD` per `MD_CONVENTION.md`. | Yes (`python3 -m pytest src/lab/lab_1/tests/test_model.py src/lab/lab_1/tests/test_training.py -v` -> `17 passed in 1.89s`; data/viz tests still require `requirements.txt` env) |
 | 2026-12-21 | Reorganized `src/lab/lab_1/src/data/` by pipeline stage (`dataset.py`, `eda.py`, `preparation.py`, `dataloaders.py`, `data/README.md`), removed legacy `fashion_mnist.py` and duplicate `training/dataloaders.py`, updated `01_fashionmnist_eda.ipynb` and `test_data_module.py`, and added `test_dataloaders.py`. | Partial (`test_model.py`, `test_training.py`, `test_dataloaders.py` pass: `21 passed`; `test_data_pipeline.py` & `test_data_module.py` require `data/processed/fashionmnist_processed.pt` / `sklearn` env) |
 | 2026-12-21 | Created baseline notebook `src/lab/lab_1/notebooks/lab01_fashionmnist_mlp.ipynb` (orchestrates existing `TrainingConfig`, data loaders/prep, `MLP`, `train_one_epoch`/`evaluate`; maps `configs/baseline.yaml`). Executed 30-epoch baseline on CPU (seed 42, Adam lr=0.001, batch 128, [128,64], ReLU). Best by val_loss: epoch 15, val_loss 0.300493, val_acc 0.895333. Saved `outputs/checkpoints/baseline/{best_model,last_model}.pt`, `outputs/figures/baseline/{baseline_train_val_curves,baseline_confusion_matrix_val}.png`, `outputs/results/baseline/baseline_training_history.json`. Validation error analysis done (no test set used). | Yes (notebook JSON validated; smoke run passed; full 30-epoch run completed with saved artifacts reviewed) |
+| 2026-12-23 | Final test evaluation of `exp008` (Thảo): recorded test metrics, confusion matrix, and demo figures under `outputs/results/final/` and `outputs/figures/final/`; S7 set to `[~]`; corrected the S4 baseline record (epoch 17, val_loss 0.308137). Scripts were run from `/tmp/opencode/` and are not committed. | Yes (metrics re-checked against the saved JSON and the validation recomputation) |
 
 ## 7. Model Foundation Update (Lab 01)
 

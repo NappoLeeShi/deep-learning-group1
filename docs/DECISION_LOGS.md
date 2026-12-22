@@ -6,7 +6,7 @@
 - **Detailed Plan**: §Index lists decisions; §Entries record each accepted/proposed/superseded decision using the repository decision-log convention.
 - **References**: [`.agents/templates/DECISION_LOGS_TEMPLATE.MD`](../.agents/templates/DECISION_LOGS_TEMPLATE.MD), [`.agents/rules/AGENT_AI.MD`](../.agents/rules/AGENT_AI.MD), [`PROJECT-ROADMAP.md`](./PROJECT-ROADMAP.md).
 - **Created**: 2026-12-20T13:45:00+07:00
-- **Last Updated**: 2026-12-21T14:12:00+07:00
+- **Last Updated**: 2026-12-23T00:00:00+07:00
 
 [STATUS: ACTIVE]
 
@@ -19,6 +19,9 @@
 | D-001 | Use src/lab/lab_1 as the current Lab 01 working location | human | accepted |
 | D-002 | Implement Lab 01 MLP with PyTorch nn.Module, autograd, and raw logit outputs | human | accepted |
 | D-003 | Separate Lab 01 model, config, dataloader, and dual-logging/checkpointing modules | human | accepted |
+| D-004 | Select exp008 as the best model for final test evaluation | human | accepted |
+| D-005 | Use macro averaging for Precision, Recall, F1 on the test set | human | proposed |
+| D-006 | AI-assisted final evaluation workflow (test set, confusion matrix, demo) | human + AI | pending team verification |
 
 ## Entries
 
@@ -57,3 +60,44 @@
 - **Touches:** `src/lab/lab_1/src/configs/`, `src/lab/lab_1/src/data/dataloaders.py`, `src/lab/lab_1/src/training/`, `src/lab/lab_1/src/utils/logging.py`, `PROJECT-ROADMAP.md`
 - **Evidence:** Commit `0325c1d` file layout and `PROJECT-ROADMAP.md` §7.1–§7.3.
 - **Revisit if:** Checkpointing/logging needs to be aligned strictly with the per-`run_id` `meta.json` layout in `.agents/rules/LOGGING_CHECKPOINT_RULES.md`.
+
+### D-004 — Select exp008 as the best model for final test evaluation
+- **Status:** accepted
+- **When:** 2026-12-23
+- **Decided by:** human
+- **Trigger:** Final evaluation stage (S7) of the Lab 01 roadmap.
+- **Decision:** Use `src/lab/lab_1/outputs/checkpoints/experiments/exp008/best_model.pt` (epoch 17) as the final model. Selection rule: lowest validation `val_loss`.
+- **Why:** `exp008` has the lowest validation `val_loss` (0.287032) among the runs in `outputs/results/` (other runs: 0.291954 to 0.310067). Validation accuracy 0.900583, matching `lab01_experiments_report.ipynb` section 6.
+- **Rejected:** `baseline/best_model.pt` (val_loss 0.308137); `exp004` (best Shirt-class score only).
+- **Touches:** `src/lab/lab_1/outputs/checkpoints/experiments/exp008/`, `src/lab/lab_1/outputs/results/final/exp008_test_metrics.json`, `PROJECT-ROADMAP.md` §S7
+- **Evidence:** Validation metrics recomputed from `exp008/best_model.pt` on 2026-12-23: `val_loss=0.287032`, `val_acc=0.900583`.
+- **Open issues (do not change this decision):** `outputs/results/experiments/exp002/training_history.json` is identical to `exp001`, and `configs/experiments/exp008.yaml` has `name: "exp006"`. Fix these in the experiments section.
+- **Revisit if:** Experiment histories are found to be wrong, or a different selection rule is agreed.
+
+### D-005 — Use macro averaging for Precision, Recall, F1 on the test set
+- **Status:** proposed
+- **When:** 2026-12-23
+- **Decided by:** human
+- **Trigger:** Final evaluation needs one averaging rule. `PROJECT-ROADMAP.md` §1.7 recommends macro but leaves it open.
+- **Decision:** Report `average="macro"` (unweighted mean over 10 classes). Per-class values are saved in `outputs/results/final/exp008_test_metrics.json`.
+- **Why:** The test set has 1,000 images per class, so macro and weighted give the same result. Macro gives each class equal weight when comparing per-class errors.
+- **Rejected:** `micro` (equals accuracy for single-label multi-class, adds no information); `weighted` (identical to macro here).
+- **Touches:** `outputs/results/final/exp008_test_metrics.json`, `PROJECT-ROADMAP.md` §1.7
+- **Evidence:** Per-class `support` values in `exp008_test_metrics.json` (1,000 each).
+- **Revisit if:** The team decides to report weighted averages.
+
+### D-006 — Final evaluation workflow with AI assistance
+- **Status:** pending team verification
+- **When:** 2026-12-22 to 2026-12-23
+- **Decided by:** human + AI (`opencode`); the human ran each step and checked the output.
+- **Trigger:** Final evaluation stage (S7) of the Lab 01 roadmap.
+- **Steps:**
+  1. Environment: `.venv` with Python 3.11.18, `requirements.txt` installed (torch 2.6.0+cu124, CUDA available).
+  2. Tests: `pytest src/lab/lab_1/tests/` gave 44 passed and 7 errors. The errors came from a missing generated file `src/lab/lab_1/.data/processed/fashionmnist_processed.pt`. After generating it, all 7 passed. Total: 51 passed.
+  3. Validation check of `baseline` and `exp008` checkpoints: recomputed metrics match the saved values.
+  4. Test evaluation, run once: accuracy 0.8838, precision/recall/F1 (macro) 0.8840 / 0.8838 / 0.8837. The script refuses to overwrite existing results.
+  5. Demo figures: first 12 test images (12/12 correct) and first 12 misclassified test images (1,162 errors in total).
+- **Decision:** Evaluation scripts stay outside the repository for now (`/tmp/opencode/`). The team decides whether to move them to `src/lab/lab_1/src/evaluation/`.
+- **Why:** The scripts are one-off and not yet reviewed. The test set must not be re-run with different settings after results are seen.
+- **Verification still needed:** Team review of `outputs/results/final/exp008_test_metrics.json`, the confusion matrix and demo figures, and the roadmap S7 entries before commit. Team to confirm D-004 and D-005.
+- **Revisit if:** The team asks for a re-run of the test evaluation, or changes the best model.
