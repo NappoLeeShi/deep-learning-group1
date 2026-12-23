@@ -97,7 +97,7 @@
   3. Validation check of `baseline` and `exp008` checkpoints: recomputed metrics match the saved values.
   4. Test evaluation, run once: accuracy 0.8838, precision/recall/F1 (macro) 0.8840 / 0.8838 / 0.8837. The script refuses to overwrite existing results.
   5. Demo figures: first 12 test images (12/12 correct) and first 12 misclassified test images (1,162 errors in total).
-- **Decision:** Evaluation scripts stay outside the repository for now (`/tmp/opencode/`). The team decides whether to move them to `src/lab/lab_1/src/evaluation/`.
-- **Why:** The scripts are one-off and not yet reviewed. The test set must not be re-run with different settings after results are seen.
+- **Decision:** Evaluation scripts are in `src/lab/lab_1/src/evaluation/` (`validation_check.py`, `final_test_evaluation.py`, `demo_samples.py`, `demo_wrong_predictions.py`, shared helpers in `common.py`). Run them from the repo root with `python -m src.lab.lab_1.src.evaluation.<module>`.
+- **Why:** Results must be reproducible by the team. The test scripts refuse to overwrite existing results, so the test set is evaluated once per run name.
 - **Verification still needed:** Team review of `outputs/results/final/exp008_test_metrics.json`, the confusion matrix and demo figures, and the roadmap S7 entries before commit. Team to confirm D-004 and D-005.
 - **Revisit if:** The team asks for a re-run of the test evaluation, or changes the best model.
