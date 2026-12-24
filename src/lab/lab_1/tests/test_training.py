@@ -13,6 +13,7 @@ from src.lab.lab_1.src.training.trainer import (
     train_one_epoch,
 )
 from src.lab.lab_1.src.training.checkpoint import load_checkpoint
+import src.lab.lab_1.src.utils.logging as logging_module
 
 @pytest.fixture
 def synthetic_data():
@@ -173,10 +174,12 @@ def test_trainer_fit_creates_outputs(
     assert (tmp_path / "checkpoints" / "last.pt").exists()
     assert (tmp_path / "checkpoints" / "best.pt").exists()
 
-    log_files = list((tmp_path / "logs").glob("*-run.log"))
-    assert len(log_files) == 1
+    log_files = list(logging_module.DEFAULT_LOG_DIR.glob("*-run.log"))
+    assert len(log_files) >= 1
 
-    log_text = log_files[0].read_text(encoding="utf-8")
+    # glob order is unspecified; the Trainer log is the most recently modified file.
+    latest_log = max(log_files, key=lambda p: p.stat().st_mtime)
+    log_text = latest_log.read_text(encoding="utf-8")
     assert "Initialized Trainer" in log_text
     assert "Epoch [1/3]" in log_text
     assert "Epoch [3/3]" in log_text

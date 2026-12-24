@@ -145,3 +145,34 @@ def test_optimizer_updates_parameters():
     new_weight = model.network[0].weight.detach()
 
     assert not torch.equal(old_weight, new_weight)
+
+
+def test_dropout_layers_and_train_eval_modes():
+    """Dropout should only appear on hidden layers when dropout > 0 and disable in eval mode."""
+    no_drop = MLP(hidden_dims=(128, 64), dropout=0.0)
+    assert not any(isinstance(layer, nn.Dropout) for layer in no_drop.network)
+
+    with_drop = MLP(hidden_dims=(128, 64), dropout=0.2)
+    dropout_layers = [layer for layer in with_drop.network if isinstance(layer, nn.Dropout)]
+    assert len(dropout_layers) == 2
+    assert all(layer.p == pytest.approx(0.2) for layer in dropout_layers)
+    assert isinstance(with_drop.network[-1], nn.Linear)
+
+    x = torch.ones(8, 784)
+    with_drop.train()
+    torch.manual_seed(0)
+    out_train_1 = with_drop(x)
+    out_train_2 = with_drop(x)
+    assert not torch.equal(out_train_1, out_train_2)
+
+    with_drop.eval()
+    assert torch.equal(with_drop(x), with_drop(x))
+
+
+def test_invalid_dropout_rejected():
+    """Dropout outside [0.0, 1.0) should raise ValueError."""
+    with pytest.raises(ValueError, match="dropout"):
+        MLP(dropout=-0.1)
+
+    with pytest.raises(ValueError, match="dropout"):
+        MLP(dropout=1.0)

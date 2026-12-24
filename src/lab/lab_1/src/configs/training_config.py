@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 
 
+
 @dataclass(frozen=True)
 class TrainingConfig:
     # MLP architecture
@@ -9,6 +10,7 @@ class TrainingConfig:
     hidden_dims: tuple[int, ...] = (128, 64)
     output_dim: int = 10
     activation: str = "relu"
+    dropout: float = 0.0
 
     # Training settings
     batch_size: int = 64
@@ -40,6 +42,9 @@ class TrainingConfig:
 
         if self.activation.lower() not in ("relu", "tanh"):
             raise ValueError("activation must be relu or tanh")
+
+        if not 0.0 <= self.dropout < 1.0:
+            raise ValueError("dropout must be in [0.0, 1.0)")
 
         if self.batch_size <= 0 or self.epochs <= 0:
             raise ValueError("batch_size and epochs must be positive")

@@ -1,6 +1,6 @@
 experiment:
-  name: "exp001"
-  description: "Experiment 001"
+  name: "exp003"
+  description: "Experiment 003: Smaller batch_size=64 on Tanh [128, 64]"
   seed: 42
 
 dataset:
@@ -13,13 +13,13 @@ dataset:
 model:
   name: "MLP"
   input_dim: 784
-  hidden_dims: [256, 128, 64, 128, 256]
+  hidden_dims: [128, 64]
   num_classes: 10
-  activation: "relu"
+  activation: "tanh"
 
 training:
-  epochs: 30
-  batch_size: 128
+  epochs: 20
+  batch_size: 64
   learning_rate: 0.001
   optimizer: "adam"
   loss_function: "cross_entropy"

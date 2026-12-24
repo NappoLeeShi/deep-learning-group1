@@ -1,6 +1,6 @@
 experiment:
-  name: "exp001"
-  description: "Experiment 001"
+  name: "exp005"
+  description: "Experiment 005"
   seed: 42
 
 dataset:
@@ -13,14 +13,15 @@ dataset:
 model:
   name: "MLP"
   input_dim: 784
-  hidden_dims: [256, 128, 64]
+  hidden_dims: [128, 64]
   num_classes: 10
   activation: "tanh"
+  dropout: 0.2
 
 training:
-  epochs: 60
-  batch_size: 128
-  learning_rate: 0.001
+  epochs: 20
+  batch_size: 64
+  learning_rate: 0.0005
   optimizer: "adam"
   loss_function: "cross_entropy"
   weight_decay: 0.0

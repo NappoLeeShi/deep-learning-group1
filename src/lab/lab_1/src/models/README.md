@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Purpose; §2 Folder Structure; §3 MLP Architecture; §4 Usage; §5 Testing; §6 Notes.
 - **References**: [`../README.MD`](../README.MD), [`mlp.py`](mlp.py), [`../../../../docs/DECISION_LOGS.md`](../../../../docs/DECISION_LOGS.md), [`../../../../.agents/rules/MD_CONVENTION.md`](../../../../.agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-12-21T04:02:28+07:00
-- **Last Updated**: 2026-12-21T14:42:00+07:00
+- **Last Updated**: 2026-12-24T22:35:00+07:00
 
 [STATUS: ACTIVE]
 
@@ -128,5 +128,5 @@ These tests verify the model architecture, forward-pass output shape, autograd b
 
 - The input dimension is `784`, corresponding to a flattened 28×28 FashionMNIST image.
 - The output dimension is `10`, corresponding to the 10 FashionMNIST classes.
-- The model class provides `__init__` and `forward` methods (see [`DECISION_LOGS.md`](../../../../docs/DECISION_LOGS.md) `D-002`).
+- The model class provides `__init__` (supporting configurable `hidden_dims`, `activation` in `{"relu", "tanh"}`, and optional hidden-layer `dropout` in `[0.0, 1.0)`) and `forward` methods (see [`DECISION_LOGS.md`](../../../../docs/DECISION_LOGS.md) `D-002`).
 - Prediction and training logic are handled outside the model class.

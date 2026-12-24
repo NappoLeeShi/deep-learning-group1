@@ -14,6 +14,7 @@ class MLP(nn.Module):
         hidden_dims: tuple[int, ...] = (128, 64),
         output_dim: int = 10,
         activation: str = "relu",
+        dropout: float = 0.0
     ) -> None:
         super().__init__()
 
@@ -23,6 +24,9 @@ class MLP(nn.Module):
 
         if not hidden_dims or any(dim <= 0 for dim in hidden_dims):
             raise ValueError("hidden_dims must contain positive dimensions")
+
+        if not 0.0 <= dropout < 1.0:
+            raise ValueError("dropout must be in [0.0, 1.0)")
 
         # Chọn hàm kích hoạt
         if activation.lower() == "relu":
@@ -41,15 +45,18 @@ class MLP(nn.Module):
                 nn.Linear(dimensions[i], dimensions[i + 1])
             )
 
-            # Chỉ thêm activation sau hidden layers
+            # Chỉ thêm activation (và dropout nếu có) sau hidden layers
             if i < len(dimensions) - 2:
                 layers.append(activation_layer())
+                if dropout > 0.0:
+                    layers.append(nn.Dropout(p=dropout))
 
         self.network = nn.Sequential(*layers)
 
         # Lưu thông tin mô hình
         self.input_dim = input_dim
         self.output_dim = output_dim
+        self.dropout = dropout
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Perform forward propagation."""

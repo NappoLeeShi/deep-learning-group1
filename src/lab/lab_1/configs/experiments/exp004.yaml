@@ -1,6 +1,6 @@
 experiment:
-  name: "exp001"
-  description: "Experiment 001"
+  name: "exp004"
+  description: "Experiment 004: Lower learning_rate=0.0005 with batch_size=64 on Tanh [128, 64]"
   seed: 42
 
 dataset:
@@ -18,9 +18,9 @@ model:
   activation: "tanh"
 
 training:
-  epochs: 30
-  batch_size: 128
-  learning_rate: 0.001
+  epochs: 20
+  batch_size: 64
+  learning_rate: 0.0005
   optimizer: "adam"
   loss_function: "cross_entropy"
   weight_decay: 0.0

@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Problem & Scope; §2 Directory Structure; §3 Implementation Status; §4 Environment & Setup; §5 Running Notebooks & Tests; §6 References & Governance.
 - **References**: [`src/README.MD`](src/README.MD), [`docs/LAB_1_PLAN.md`](../../../docs/LAB_1_PLAN.md), [`docs/PROJECT-ROADMAP.md`](../../../docs/PROJECT-ROADMAP.md), [`docs/DECISION_LOGS.md`](../../../docs/DECISION_LOGS.md), [`.agents/rules/MD_CONVENTION.md`](../../../.agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-12-21T14:35:00+07:00
-- **Last Updated**: 2026-12-21T14:35:00+07:00
+- **Last Updated**: 2026-12-25T00:20:00+07:00
 
 [STATUS: ACTIVE]
 
@@ -48,7 +48,11 @@ src/lab/lab_1/
 │
 ├── logs/                      # Run logs (gitignored)
 ├── notebooks/
-│   └── 01_fashionmnist_eda.ipynb  # Training-only EDA & split verification
+│   ├── lab01_final_report.ipynb            # Integrated final presentation & report (English)
+│   ├── lab01_fashionmnist_eda.ipynb        # Training-only EDA & split verification
+│   ├── lab01_fashionmnist_mlp.ipynb        # Baseline MLP training & val error analysis
+│   ├── lab01_experiments_report.ipynb      # Hyperparameter experiments comparison
+│   └── lab01_final_test_evaluation.ipynb   # One-time official test evaluation (exp002)
 ├── outputs/                   # Generated artifacts (checkpoints, figures, logs, results)
 │   ├── checkpoints/
 │   ├── figures/
@@ -70,10 +74,10 @@ src/lab/lab_1/
 
 | Area | Status | Notes |
 |---|---|---|
-| **Data Foundation & EDA** | Implemented & Verified | [`01_fashionmnist_eda.ipynb`](notebooks/01_fashionmnist_eda.ipynb), [`src/data/`](src/data/README.md), [`src/utils/visualization.py`](src/utils/visualization.py). |
-| **Model & Training Foundation** | Implemented | [`MLP`](src/models/mlp.py), [`TrainingConfig`](src/configs/training_config.py), [`dataloaders.py`](src/data/dataloaders.py), [`Trainer`](src/training/trainer.py), [`checkpoint.py`](src/training/checkpoint.py), [`setup_logger`](src/utils/logging.py). |
-| **Baseline & Hyperparameter Experiments** | Pending | Planned in [`PROJECT-ROADMAP.md`](../../../docs/PROJECT-ROADMAP.md) S4–S5. |
-| **Error Analysis & Final Test Eval** | Pending | Planned in [`PROJECT-ROADMAP.md`](../../../docs/PROJECT-ROADMAP.md) S6–S8. |
+| **Data Foundation & EDA** | Implemented & Verified | [`lab01_fashionmnist_eda.ipynb`](notebooks/lab01_fashionmnist_eda.ipynb), [`src/data/`](src/data/README.md), [`src/utils/visualization.py`](src/utils/visualization.py). |
+| **Model & Training Foundation** | Implemented & Verified | [`MLP`](src/models/mlp.py), [`TrainingConfig`](src/configs/training_config.py), [`dataloaders.py`](src/data/dataloaders.py), [`Trainer`](src/training/trainer.py), [`checkpoint.py`](src/training/checkpoint.py), [`setup_logger`](src/utils/logging.py). |
+| **Baseline & Hyperparameter Experiments** | Completed & Verified | `baseline` + `exp001`–`exp005` (width, activation, batch size, learning rate, dropout; 20 epochs) trained on 48k/12k train/val; best model `exp002` (`val_loss = 0.291340`, `val_acc = 89.82%`). Checkpoints: `outputs/baseline|experiments/<run>/checkpoints/{best,last}.pt`. |
+| **Final Test Evaluation & Presentation Report** | Completed & Verified | Official 10k test accuracy **`88.42%`** (Macro F1 **`88.38%`**), exp002; integrated in [`lab01_final_report.ipynb`](notebooks/lab01_final_report.ipynb). |
 
 ---
 
@@ -103,9 +107,9 @@ python -m pytest src/lab/lab_1/tests/test_model.py src/lab/lab_1/tests/test_trai
 python -m pytest src/lab/lab_1/tests/ -v
 ```
 
-Open and run the EDA notebook:
+Open and run the integrated presentation report notebook:
 
-- [`notebooks/01_fashionmnist_eda.ipynb`](notebooks/01_fashionmnist_eda.ipynb)
+- [`notebooks/lab01_final_report.ipynb`](notebooks/lab01_final_report.ipynb)
 
 ---
 

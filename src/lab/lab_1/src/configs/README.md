@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Purpose; §2 Folder Structure; §3 Main Component (`TrainingConfig`); §4 Usage; §5 Device Configuration; §6 Testing; §7 Notes.
 - **References**: [`../README.MD`](../README.MD), [`training_config.py`](training_config.py), [`../training/README.md`](../training/README.md), [`../../../../.agents/rules/MD_CONVENTION.md`](../../../../.agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-12-21T04:02:28+07:00
-- **Last Updated**: 2026-12-21T14:42:00+07:00
+- **Last Updated**: 2026-12-24T22:35:00+07:00
 
 [STATUS: ACTIVE]
 
@@ -60,7 +60,7 @@ It manages the following settings:
 | Parameter Group | Examples |
 |---|---|
 | Model dimensions | `input_dim`, `hidden_dims`, `output_dim` |
-| Activation | `activation` |
+| Activation & regularization | `activation`, `dropout` |
 | Training settings | `batch_size`, `epochs`, `learning_rate`, `weight_decay` |
 | Optimizer | `optimizer_name` |
 | Reproducibility | `seed` |

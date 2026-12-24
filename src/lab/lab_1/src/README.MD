@@ -4,9 +4,9 @@
 - **Purpose**: Document the architecture, subpackages, and end-to-end usage of the `src/lab/lab_1/src/` Python package.
 - **Overview Pipeline**: `TrainingConfig` → `dataset.py` & `eda.py` & `preparation.py` & `dataloaders.py` → `MLP` → `Trainer` (with `setup_logger` and `checkpoint.py`) → `plots.py` & `visualization.py`.
 - **Detailed Plan**: §1 Package Architecture; §2 Subpackage Inventory; §3 End-to-End Usage Example; §4 Testing & Conventions.
-- **References**: [`../README.MD`](../README.MD), [`configs/README.md`](configs/README.md), [`models/README.md`](models/README.md), [`training/README.md`](training/README.md), [`utils/README.md`](utils/README.md), [`docs/DECISION_LOGS.md`](../../../../docs/DECISION_LOGS.md).
+- **References**: [`../README.MD`](../README.MD), [`configs/README.md`](configs/README.md), [`data/README.md`](data/README.md), [`evaluation/README.md`](evaluation/README.md), [`models/README.md`](models/README.md), [`training/README.md`](training/README.md), [`utils/README.md`](utils/README.md), [`docs/DECISION_LOGS.md`](../../../../docs/DECISION_LOGS.md).
 - **Created**: 2026-12-21T14:35:00+07:00
-- **Last Updated**: 2026-12-21T15:04:00+07:00
+- **Last Updated**: 2026-12-24T21:58:00+07:00
 
 [STATUS: ACTIVE]
 
@@ -31,7 +31,7 @@ src/
 ├── README.MD                  # This file
 ├── configs/                   # Frozen TrainingConfig dataclass
 ├── data/                      # FashionMNIST preprocessing, 48k/12k split & DataLoaders
-├── evaluation/                # Reserved for final evaluation & error analysis utilities
+├── evaluation/                # CWD-independent checkpoint loading, inference & run discovery (D-006)
 ├── models/                    # From-scratch PyTorch MLP (raw logit outputs)
 ├── training/                  # Trainer, metrics history, checkpointing & training plots
 └── utils/                     # Timestamped file logger (setup_logger) & EDA visualization
@@ -48,7 +48,7 @@ src/
 | `models/` | [`mlp.py`](models/mlp.py) (`MLP`) | Configurable PyTorch `nn.Module` MLP (`input_dim=784`, `hidden_dims=(128, 64)`, `output_dim=10`, `relu`/`tanh`) returning raw logits. | [`models/README.md`](models/README.md) |
 | `training/` | [`trainer.py`](training/trainer.py) (`Trainer`, `train_one_epoch`, `evaluate`), [`metrics.py`](training/metrics.py), [`checkpoint.py`](training/checkpoint.py), [`plots.py`](training/plots.py) | Executes epoch-based training/validation loops, tracks `TrainingHistory`, saves `last.pt` and `best.pt` checkpoints, and logs run events via `setup_logger`. | [`training/README.md`](training/README.md) |
 | `utils/` | [`logging.py`](utils/logging.py) (`setup_logger`), [`visualization.py`](utils/visualization.py) | Provides timestamped `DD-MM-YYYY-HH-MM-SS-run.log` file logging and reusable EDA plotting helpers. | [`utils/README.md`](utils/README.md) |
-| `evaluation/` | *(placeholder directory)* | Reserved for upcoming error analysis and final test evaluation helpers. | — |
+| `evaluation/` | [`evaluator.py`](evaluation/evaluator.py) (`resolve_device`, `load_trained_mlp`, `predict_probabilities`, `predict`, `discover_saved_runs`) | CWD-independent checkpoint restoration, batched inference, and dynamic run discovery (`D-006`). | [`evaluation/README.md`](evaluation/README.md) |
 
 ---
 

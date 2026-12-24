@@ -1,6 +1,6 @@
 experiment:
-  name: "exp001"
-  description: "Experiment 001"
+  name: "exp002"
+  description: "Experiment 002: Replace ReLU with Tanh activation on [128, 64]"
   seed: 42
 
 dataset:
@@ -13,12 +13,12 @@ dataset:
 model:
   name: "MLP"
   input_dim: 784
-  hidden_dims: [256, 128, 64]
+  hidden_dims: [128, 64]
   num_classes: 10
-  activation: "relu"
+  activation: "tanh"
 
 training:
-  epochs: 60
+  epochs: 20
   batch_size: 128
   learning_rate: 0.001
   optimizer: "adam"
