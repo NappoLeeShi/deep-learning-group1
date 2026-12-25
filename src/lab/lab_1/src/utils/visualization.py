@@ -103,8 +103,13 @@ def plot_sample_images(
             image = image_array[image_index]
             if image.ndim != 2:
                 image = image.reshape(28, 28)
-            axes_array[class_index, column].imshow(image, cmap="gray")
-            axes_array[class_index, column].axis("off")
+            axis = axes_array[class_index, column]
+            axis.imshow(image, cmap="gray")
+            # Hide ticks and frame only; axis("off") would also hide the class ylabel.
+            axis.set_xticks([])
+            axis.set_yticks([])
+            for spine in axis.spines.values():
+                spine.set_visible(False)
             if class_index == 0:
                 axes_array[class_index, column].set_title(f"Sample {column + 1}", fontsize=8)
         axes_array[class_index, 0].set_ylabel(

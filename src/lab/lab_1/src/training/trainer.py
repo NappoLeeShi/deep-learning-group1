@@ -192,7 +192,6 @@ class Trainer:
 
     def fit(self) -> TrainingHistory:
         """Run training for the configured number of epochs."""
-        # Imported here because checkpoint.py is implemented separately.
         from .checkpoint import save_checkpoint
 
         best_metric = None
