@@ -1,0 +1,24 @@
+# Lab 2 ResNet18 - Fine-tuning
+# Hyperparameters follow approved D-6 (AdamW, wd=1e-4, epochs=10, patience=3, no scheduler, no class weights).
+# Batch size 32 and num_workers=0 follow D-008 (still 'proposed' pending human confirmation).
+
+model:
+  name: resnet18
+  strategy: fine_tuning
+  num_classes: 6
+  pretrained: true
+
+training:
+  optimizer: adamw
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  batch_size: 32
+  epochs: 10
+  early_stopping_patience: 3
+  num_workers: 0
+  seed: 42
+  device: auto
+
+evaluation:
+  monitor: val_macro_f1
+  mode: max

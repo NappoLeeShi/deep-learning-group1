@@ -8,3 +8,5 @@ scikit-learn>=1.5,<2.0
 pytest>=8.3,<10.0
 ipykernel>=6.29,<8.0
 jupyter>=1.1,<2.0
+PyYAML>=6.0,<7.0
+tensorboard>=2.14,<3.0

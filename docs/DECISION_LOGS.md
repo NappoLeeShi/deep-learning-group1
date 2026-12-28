@@ -6,7 +6,7 @@
 - **Detailed Plan**: §Index lists decisions; §Entries record each accepted/proposed/superseded decision using the repository decision-log convention.
 - **References**: [`.agents/templates/DECISION_LOGS_TEMPLATE.MD`](../.agents/templates/DECISION_LOGS_TEMPLATE.MD), [`.agents/rules/AGENT_AI.MD`](../.agents/rules/AGENT_AI.MD), [`PROJECT-ROADMAP.md`](./PROJECT-ROADMAP.md).
 - **Created**: 2026-12-20T13:45:00+07:00
-- **Last Updated**: 2026-12-25T00:20:00+07:00
+- **Last Updated**: 2026-12-28T23:01:11+07:00
 
 [STATUS: ACTIVE]
 
@@ -24,6 +24,14 @@
 | D-006 | Refactor Lab 01 evaluation package to a single tested evaluator module | human | accepted |
 | D-007 | Lab 02 train/val split (stratified 80/20) and handling of duplicate images | human (decision); AI-assisted draft | accepted |
 | D-008 | Lab 02 image transforms and DataLoader settings (224×224, mild augmentation, ImageNet normalization, batch size 32) | human + AI (opencode) | proposed |
+| D-009 | Organize Lab 02 modules into subpackages and nested YAML sections | agent-proposed, human-approved | accepted |
+| D-010 | Compute 6-class macro metrics with zero-division guard and fixed log tags | agent-proposed, human-approved | accepted |
+| D-011 | Resolve ImageNet weights via IMAGENET1K_V1 with explicit offline overrides | agent-proposed, human-approved | accepted |
+| D-012 | Use a separate Python 3.11 virtual environment for Lab 02 | agent-proposed, human-approved | accepted |
+| D-013 | Replace 6-class heads after pretrained loading with raw logit outputs | agent-proposed, human-approved | accepted |
+| D-014 | Unfreeze plan-specified blocks and apply stage-dependent BatchNorm modes | agent-proposed, human-approved | accepted |
+| D-015 | Use D-6 AdamW hyperparameters and sequential validation-monitored training | agent-proposed, human-approved | accepted |
+| D-016 | Store lightweight best and resumable last checkpoints under outputs/ | agent-proposed, human-approved | accepted |
 
 ## Entries
 
@@ -130,4 +138,100 @@
 - **Touches:** `src/lab/lab_2/src/data/preprocessing.py`, `src/lab/lab_2/src/data/dataset.py`, `src/lab/lab_2/src/data/splitting.py`, `src/lab/lab_2/tests/test_data.py`, `PROJECT-ROADMAP.md` §2.
 - **Evidence:** `.venv/bin/python -m pytest src/lab/lab_2/tests -q` → 8 passed. A real batch from `build_dataloaders` gives shape (32, 3, 224, 224) for train, val, and test, with split sizes 11,208 / 2,803 / 3,000.
 - **Revisit if:** Experiments (Thuận, Tiến) show augmentation hurts or helps, or the team changes the batch size or input size.
+
+### D-009 — Organize Lab 02 modules into subpackages and nested YAML sections
+- **Status:** accepted
+- **When:** 2026-12-28T22:50:40+07:00
+- **Decided by:** agent-proposed, human-approved
+- **Trigger:** Approved Lab 02 modeling plan specified responsibilities and 6 YAML configs but left file boundaries and YAML key nesting unspecified.
+- **Decision:** Split Lab 02 code into `src/{models,configs,training,utils}/` subpackages (with `model.py`/`strategies.py`/`inspection.py`, `training_config.py`, `trainer.py`/`metrics.py`/`checkpoint.py`, `logging.py`/`seed.py`/`device.py`), CLIs in `scripts/{train,inspect_models}.py`, and YAML files `<model>_<strategy>.yaml` using nested `model`, `training`, and `evaluation` sections loaded into the flat `TrainingConfig` dataclass by `load_config`/`save_config`.
+- **Why:** Mirrors Lab 01 subpackage layout and keeps model factory, strategy/BN policy, config validation, trainer/checkpointing, and utilities independently unit-testable without touching Thảo's `src/data/` or `tests/test_data.py`.
+- **Rejected:** Flat top-level YAML keys (`model_name`, `learning_rate`, ...) — grouped sections chosen to separate model, optimizer, and monitoring settings; single-file training script — not chosen because strategy/BN and checkpoint rules needed isolated unit tests.
+- **Touches:** `src/lab/lab_2/src/models/`, `src/lab/lab_2/src/configs/`, `src/lab/lab_2/src/training/`, `src/lab/lab_2/src/utils/`, `src/lab/lab_2/configs/`, `src/lab/lab_2/scripts/`
+- **Evidence:** `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -B -m pytest -p no:cacheprovider src/lab/lab_2/tests -q` → `69 passed, 1 skipped in 137.29s` (includes config load/save validation and all 6 YAML files).
+- **Revisit if:** Team requires a different directory or YAML schema for Lab 02 integration notebooks.
+
+### D-010 — Compute 6-class macro metrics with zero-division guard and fixed log tags
+- **Status:** accepted
+- **When:** 2026-12-28T22:50:40+07:00
+- **Decided by:** agent-proposed, human-approved
+- **Trigger:** Plan fixed `val_macro_f1` monitoring and required TensorBoard plus JSONL logs, but left class-averaging edge cases and tag/key names unspecified.
+- **Decision:** Compute precision/recall/macro-F1 via `sklearn.metrics.precision_recall_fscore_support` with `labels=range(6), average="macro", zero_division=0`; write `metrics.jsonl` rows with keys `epoch`, `train_loss`, `train_accuracy`, `val_loss`, `val_accuracy`, `val_precision`, `val_recall`, `val_macro_f1`, `learning_rate`, `elapsed_seconds`; log TensorBoard scalars `Loss/train`, `Loss/val`, `Accuracy/train`, `Accuracy/val`, `Precision/val`, `Recall/val`, `MacroF1/val`, `LearningRate`.
+- **Why:** Fixing `labels=range(6)` keeps the macro denominator at 6 classes even when a class receives no predictions (common on small batches), and `zero_division=0` avoids undefined-division warnings while keeping values finite for checkpoint comparison.
+- **Rejected:** sklearn default `labels=None` — averages over labels present in targets/predictions only and can inflate macro-F1 when a class has zero predicted samples.
+- **Touches:** `src/lab/lab_2/src/training/metrics.py`, `src/lab/lab_2/src/training/trainer.py`, `src/lab/lab_2/src/utils/logging.py`
+- **Evidence:** `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -B /tmp/opencode/verify_smoke_artifacts.py` → `ALL 6/6 RUNS INDEPENDENTLY VERIFIED` (all 8 TensorBoard tags and `metrics.jsonl` matched in length and `MacroF1/val` values across epoch counts 10, 10, 5, 8, 9, 10).
+- **Revisit if:** Evaluation protocol changes class count, averaging rule (subject to D-005), or TensorBoard dashboard tag schema.
+
+### D-011 — Resolve ImageNet weights via IMAGENET1K_V1 with explicit offline overrides
+- **Status:** accepted
+- **When:** 2026-12-28T22:50:40+07:00
+- **Decided by:** agent-proposed, human-approved
+- **Trigger:** Plan required pretrained backbones (`pretrained: true`) and never silently falling back to `pretrained=False`, while tests and checkpoint reloads needed offline execution.
+- **Decision:** Default pretrained recipe is `*_Weights.IMAGENET1K_V1` for all 3 models; `build_model` uses sentinel `weights=_UNSET` so explicit `weights=None` forces random init even when `pretrained=True`; `load_model_from_checkpoint` rebuilds via `build_model(model_name, num_classes=..., strategy=..., pretrained=False)` from `meta.json` and loads `model_state_dict` with `torch.load(..., weights_only=True)` from `best_model.pt` (or `last_model.pt` when `use_last=True`), with no network download.
+- **Why:** V1 exists for all three architectures (ResNet18/DenseNet121 also offer V2, VGG16 only V1) and gives uniform recipes; sentinel override and offline rebuild let tests and downstream notebooks load checkpoints without re-downloading weights or mutating default `pretrained=True` behavior.
+- **Rejected:** `IMAGENET1K_V2` for ResNet18/DenseNet121 — mixed recipes across architectures and different default transforms expectations; monkeypatching torchvision download functions inside tests — global side effects instead of explicit `weights=None` argument.
+- **Touches:** `src/lab/lab_2/src/models/model.py`, `src/lab/lab_2/src/training/checkpoint.py`
+- **Evidence:** Lab 2 pytest `69 passed, 1 skipped in 137.29s` (offline model/checkpoint tests); `/tmp/opencode/verify_smoke_artifacts.py` reloaded all 6 `best_model.pt` via `load_model_from_checkpoint` offline and reproduced logged best `val_macro_f1` (`synthetic_smoke_independent_verification.json`, 6/6 matched).
+- **Revisit if:** Team switches backbone recipe version, needs torchvision V2 weights, or changes checkpoint dictionary schema.
+
+### D-012 — Use a separate Python 3.11 virtual environment for Lab 02
+- **Status:** accepted
+- **When:** 2026-12-28T22:50:40+07:00
+- **Decided by:** agent-proposed, human-approved
+- **Trigger:** Human approval of the presented Lab 02 plan item D-1 (2026-12-28 IMPLEMENT approval turn; verbatim wording not reproduced).
+- **Decision:** Run Lab 02 with a dedicated Python 3.11 `.venv` created via `uv` at repository root (git-ignored, independent of Lab 01's `.venv`), installing `requirements.txt` plus torchvision CPU wheels there and appending only `PyYAML>=6.0,<7.0` and `tensorboard>=2.14,<3.0` to root `requirements.txt` (original 10 lines unchanged).
+- **Why:** Lab 01 `.venv` and another worktree's environment had to stay untouched; Lab 01 tests also pass under this Python 3.11 environment (verified in isolated `/tmp` sandbox), avoiding a second environment install on CPU-only hardware.
+- **Rejected:** Installing PyYAML/TensorBoard into Lab 01 `.venv` — prohibited by task isolation scope; downgrading or re-pinning existing `requirements.txt` lines — unnecessary and risked Lab 1 compatibility.
+- **Touches:** `requirements.txt`, `src/lab/lab_2/README.md`
+- **Evidence:** `.venv/bin/python -B -c "import sys, torch, torchvision, yaml, tensorboard, sklearn, pytest; ..."` → `3.11.18 2.6.0+cpu 0.21.0+cpu 6.0.5 2.22.0 1.9.1 9.2.0 cuda=False`; Lab 2 pytest `69 passed, 1 skipped in 137.29s`; Lab 1 sandbox pytest `62 passed in 25.29s` using the same `.venv` interpreter.
+- **Revisit if:** Lab 2 moves to CUDA training on a machine needing GPU torch wheels or different Python version.
+
+### D-013 — Replace 6-class heads after pretrained loading with raw logit outputs
+- **Status:** accepted
+- **When:** 2026-12-28T22:50:40+07:00
+- **Decided by:** agent-proposed, human-approved
+- **Trigger:** Human approval of the presented Lab 02 plan item D-3 (VGG16 Option A; 2026-12-28 IMPLEMENT approval turn, verbatim wording not reproduced).
+- **Decision:** Construct backbones without `num_classes` so pretrained `IMAGENET1K_V1` state dicts load cleanly, then replace heads via `replace_classifier`: ResNet18 `model.fc = nn.Linear(512, 6)`; VGG16 Option A `model.classifier[6] = nn.Linear(4096, 6)` only (layers `0`–`5` untouched); DenseNet121 `model.classifier = nn.Linear(1024, 6)`. Outputs are raw logits for `nn.CrossEntropyLoss` with no added Softmax or Dropout.
+- **Why:** Passing `num_classes=6` to torchvision constructors together with pretrained weights raises a state-dict shape error on the 1000-class classifier; keeping VGG `classifier[0:6]` preserves pretrained feature layers; `CrossEntropyLoss` applies log-softmax internally.
+- **Rejected:** Passing `num_classes=6` into torchvision constructors — incompatible with pretrained classifier weight shapes; adding Softmax on forward outputs — double-normalizes logits for `CrossEntropyLoss`; VGG alternative classifier replacement (non-Option A) — not selected by approved plan.
+- **Touches:** `src/lab/lab_2/src/models/model.py`
+- **Evidence:** Pretrained `inspect_models.py` JSON summaries read from `src/lab/lab_2/outputs/inspection/` all show `pretrained=True` and `output_shape=[1, 6]` for all 6 model×strategy combinations; `test_model.py` in Lab 2 pytest `69 passed, 1 skipped in 137.29s`.
+- **Revisit if:** Assignment changes target class count or allows non-`CrossEntropyLoss` objectives.
+
+### D-014 — Unfreeze plan-specified blocks and apply stage-dependent BatchNorm modes
+- **Status:** accepted
+- **When:** 2026-12-28T22:50:40+07:00
+- **Decided by:** agent-proposed, human-approved
+- **Trigger:** Human approval of the presented Lab 02 plan items D-4 and D-5 (2026-12-28 IMPLEMENT approval turn, verbatim wording not reproduced).
+- **Decision:** `apply_strategy` re-freezes all parameters before unfreezing: FE unfreezes head only; FT unfreezes ResNet18 `layer4`+`fc`, VGG16 `features[24:]`+`classifier[6]`, DenseNet121 `denseblock4`+`norm5`+`classifier`. `apply_batchnorm_policy` sets all BatchNorm modules to `.eval()` in FE and, in FT, frozen-backbone BNs to `.eval()` and unfrozen-backbone BNs to `.train()`; `evaluate` uses `model.eval()` + `torch.no_grad()` and restores prior training mode and BN policy afterwards.
+- **Why:** Exact block-level unfreezing matches D-4 parameter budgets; keeping frozen backbone BNs in eval mode stops ImageNet running statistics from drifting when training only a few blocks, while unfrozen blocks can adapt BN statistics (VGG16 has no BN layers so its count is 0).
+- **Rejected:** Unfreezing full backbone for fine-tuning — exceeds approved D-4 scope and increases overfitting/memory cost on small training split; defaulting all BNs to `.train()` during FE — mutates frozen backbone running means/variances.
+- **Touches:** `src/lab/lab_2/src/models/strategies.py`, `src/lab/lab_2/src/training/trainer.py`
+- **Evidence:** `src/lab/lab_2/outputs/inspection/*.json` (6 files, `pretrained=True`): FE trainable params 3,078 / 24,582 / 6,150 and BN train-mode 0/20, 0, 0/121; FT trainable params 8,396,806 / 7,104,006 / 2,166,278 and BN train-mode 5/20, 0, 33/121 (ResNet18 / VGG16 / DenseNet121). Lab 2 pytest `69 passed, 1 skipped in 137.29s`.
+- **Revisit if:** Backbone architectures change, BN-free backbones are added, or experiments justify a different unfreeze depth (requires new decision entry).
+
+### D-015 — Use D-6 AdamW hyperparameters and sequential validation-monitored training
+- **Status:** accepted
+- **When:** 2026-12-28T22:50:40+07:00
+- **Decided by:** agent-proposed, human-approved
+- **Trigger:** Human approval of the presented Lab 02 plan items D-6 and D-7 plus sequential-run requirement (2026-12-28; verbatim wording not reproduced).
+- **Decision:** Use `AdamW(lr, weight_decay=1e-4)` with `lr=1e-3` for FE and `lr=1e-4` for FT, `epochs=10`, early stopping `patience=3` on `val_macro_f1` (`mode="max"`, stops when `epochs_without_improvement >= patience`, even if that epoch equals `epochs`), no LR scheduler and no class weights. Run the 6 configurations sequentially with batch size and num_workers taken from D-008 (currently batch_size=32 and num_workers=0; both settings remain conditional on D-008, which stays proposed).
+- **Why:** Fixed D-6 hyperparameters keep the 3×2 comparison controlled; stopping after 3 non-improving epochs implements `patience=3` directly; sequential execution avoids holding multiple backbones/optimizers in RAM (15 GiB RAM, CPU-only machine).
+- **Rejected:** LR scheduler or class weights — explicitly excluded by D-6 plan; parallel multi-config training — risk of RAM exhaustion with VGG16 (~134M params); SGD/Adam alternatives — not selected by approved D-6 plan.
+- **Touches:** `src/lab/lab_2/src/training/trainer.py`, `src/lab/lab_2/configs/resnet18_feature_extraction.yaml`, `src/lab/lab_2/configs/resnet18_fine_tuning.yaml`, `src/lab/lab_2/configs/vgg16_feature_extraction.yaml`, `src/lab/lab_2/configs/vgg16_fine_tuning.yaml`, `src/lab/lab_2/configs/densenet121_feature_extraction.yaml`, `src/lab/lab_2/configs/densenet121_fine_tuning.yaml`
+- **Evidence:** Sequential smoke script `/tmp/opencode/run_synthetic_smoke.py` (2026-12-28 22:28–22:43, exact 6 YAML unchanged, `pretrained=True` from local cache): `synthetic_smoke_summary.json` reports `passed=6, failed=0`; early stopping stopped VGG16 FE at epoch 5 (best 2), VGG16 FT at 8 (best 5), DenseNet121 FE at 9 (best 6); ResNet18 FE and DenseNet121 FT hit patience at epoch 10 (best 7); ResNet18 FT ran 10 epochs with best 10.
+- **Revisit if:** D-008 batch size/workers is changed on confirmation, GPU becomes available, or Intel-data results justify tuning D-6 (new decision entry).
+
+### D-016 — Store lightweight best and resumable last checkpoints under outputs/
+- **Status:** accepted
+- **When:** 2026-12-28T22:50:40+07:00
+- **Decided by:** agent-proposed, human-approved
+- **Trigger:** Human approval of D-8 artifact path plan and explicit user checkpoint, logging, and no-test-leakage requirements (2026-12-28; verbatim wording not reproduced).
+- **Decision:** Write per-`run_id` (`YYYYMMDD_HHMMSS_<experiment_id>`) logs to `src/lab/lab_2/outputs/logs/<run_id>/{train.log,metrics.jsonl,tensorboard/}` and checkpoints to `src/lab/lab_2/outputs/checkpoints/<run_id>/{best_model.pt,last_model.pt,meta.json}` (overriding `LOGGING_CHECKPOINT_RULES.md` `<unit_dir>` root default). `best_model.pt` stores lightweight best-`val_macro_f1` weights (no optimizer state); `last_model.pt` includes optimizer state for `Trainer.resume_from`; all `.pt` load under `weights_only=True`; `SummaryWriter` and logger handlers close in `finally` without duplicate handlers; `Trainer` and `scripts/train.py` never accept or touch a test loader.
+- **Why:** User-specified `src/lab/lab_2/outputs/` paths take precedence and are git-ignored (`.gitignore:231`); separating lightweight best weights from resumable last checkpoint serves model reload and resume independently; `finally` cleanup prevents leaked file descriptors and TensorBoard event loss on both success and exception.
+- **Rejected:** `LOGGING_CHECKPOINT_RULES.md` `<unit_dir>` root paths — superseded by explicit user D-8 paths; including optimizer state in `best_model.pt` — extra size for downstream inference/evaluation that only needs weights; passing test loader into `Trainer` for convenience — risks test leakage into selection.
+- **Touches:** `src/lab/lab_2/src/training/checkpoint.py`, `src/lab/lab_2/src/training/trainer.py`, `src/lab/lab_2/src/utils/logging.py`, `src/lab/lab_2/scripts/train.py`
+- **Evidence:** `/tmp/opencode/verify_smoke_artifacts.py` verified on all 6 runs: `torch.load(..., weights_only=True)` succeeded on all 12 `.pt` files; `best_model.pt` epoch = first max-F1 epoch with no `optimizer_state_dict`; `last_model.pt` epoch = final epoch with `optimizer_state_dict`; `validate_meta` passed on all 6 `meta.json` (`hyperparameters.lr`/`batch_size`, timezone-aware `created_at`); smoke runner also asserted `trainer.logger.handlers == []` and `tb_logger._closed` on 6/6.
+- **Revisit if:** Team consolidates Lab 02 logging paths into root `logs/`/`checkpoints/` or adopts a shared multi-lab artifact registry.
 
