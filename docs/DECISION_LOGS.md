@@ -22,6 +22,7 @@
 | D-004 | Select exp002 as the best model for final test evaluation (supersedes exp008) | human | accepted |
 | D-005 | Use macro averaging for Precision, Recall, F1 on the test set | human | proposed |
 | D-006 | Refactor Lab 01 evaluation package to a single tested evaluator module | human | accepted |
+| D-007 | Lab 02 train/val split and handling of duplicate images | human + AI (opencode) | proposed |
 
 ## Entries
 
@@ -96,3 +97,20 @@
 - **Touches:** `src/lab/lab_1/src/evaluation/`, `src/lab/lab_1/tests/test_evaluation.py`, `src/lab/lab_1/notebooks/lab01_final_test_evaluation.ipynb`, `src/lab/lab_1/notebooks/lab01_final_report.ipynb`, `PROJECT-ROADMAP.md`
 - **Evidence:** `python3 -m pytest src/lab/lab_1/tests/test_evaluation.py -v` passes.
 - **Revisit if:** Team requires standalone CLI wrappers in addition to notebook/module APIs.
+
+### D-007 — Lab 02 train/val split and handling of duplicate images
+- **Status:** proposed
+- **When:** 2026-12-28
+- **Decided by:** human + AI (opencode). The AI drafted the proposal from the EDA numbers; the human must confirm or change it before status becomes `accepted`.
+- **Trigger:** Lab 02 EDA (`src/lab/lab_2/notebooks/lab02_eda.ipynb`) found duplicate images, including train/test overlap, and the data preparation step needs a split rule.
+- **Decision (proposed):**
+  1. Keep the official `seg_test` (3,000 images) untouched until final evaluation.
+  2. Split `seg_train` (14,034 images) into train and val with stratified 80/20, `random_state=42` (about 11.2k train, 2.8k val).
+  3. Remove the 3 train images whose content also appears in `seg_test` before splitting.
+  4. The 13 duplicate groups with conflicting labels are not decided yet.
+- **Why:** Train/test overlap would inflate test accuracy. Stratification keeps class proportions in val; class counts are within about 15% of each other (`lab02_eda.ipynb` §2).
+- **Rejected:** Using `seg_test` as validation (it must stay for final evaluation); resampling classes (counts are close enough).
+- **Touches:** `src/lab/lab_2/notebooks/lab02_eda.ipynb`, `src/lab/lab_2/data/raw/` (not committed), `PROJECT-ROADMAP.md` §2.
+- **Evidence:** Duplicate scan in `lab02_eda.ipynb` §1: 18 duplicate groups, 3 train-test groups, 13 label-conflict groups. Class counts in §2: train 14,034, test 3,000.
+- **Open questions:** Whether to drop or keep the 13 label-conflict groups; whether the team agrees with 80/20.
+- **Revisit if:** The team chooses another split ratio, decides to drop label-conflict duplicates, or if the dataset source changes.
