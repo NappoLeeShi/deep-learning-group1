@@ -192,9 +192,11 @@ Best model: `exp002` (`outputs/experiments/exp002/checkpoints/best.pt`, epoch 14
 
 **Status:** Planned (details to be defined later).
 
-- [ ] Receive/confirm Lab 02 assignment requirements.
-- [ ] Define scope, dataset, model constraints, and deliverables.
-- [ ] Create Lab 02 folder structure (when assignment is known).
+- [x] Receive/confirm Lab 02 assignment requirements. *(Evidence: assignment PDF `Practice Deep Learning Lab2.pdf`, read 2026-12-28.)*
+- [x] Define scope, dataset, model constraints, and deliverables. *(Evidence: same PDF. Dataset: Intel Image Classification, 6 classes; models ResNet18, VGG16, DenseNet121; metrics Accuracy, Precision, Recall, Macro-F1, Loss.)*
+- [~] EDA on Intel dataset. *(Evidence: `src/lab/lab_2/notebooks/lab02_eda.ipynb` (branch `lab2v1`), sections 1–4 run top to bottom in a fresh kernel. Pending: §4 correlation/cluster comments by the human; team confirmation of D-007.)*
+- [~] Train/val split and duplicate handling. *(Proposed in `docs/DECISION_LOGS.md` D-007; not accepted yet.)*
+- [ ] Create Lab 02 folder structure (when assignment is known). *(Created: `src/lab/lab_2/` with `data/raw/` (ignored by git) and `notebooks/`. Remaining folders: `src/`, `configs/`, `scripts/`, `tests/`, `outputs/`.)*
 - [ ] Define milestones, experiments, evaluation metrics, and completion criteria.
 - [ ] Implement, test, evaluate, and document Lab 02.
 
