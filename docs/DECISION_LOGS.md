@@ -23,6 +23,7 @@
 | D-005 | Use macro averaging for Precision, Recall, F1 on the test set | human | proposed |
 | D-006 | Refactor Lab 01 evaluation package to a single tested evaluator module | human | accepted |
 | D-007 | Lab 02 train/val split (stratified 80/20) and handling of duplicate images | human (decision); AI-assisted draft | accepted |
+| D-008 | Lab 02 image transforms and DataLoader settings (224×224, mild augmentation, ImageNet normalization, batch size 32) | human + AI (opencode) | proposed |
 
 ## Entries
 
@@ -114,3 +115,19 @@
 - **Touches:** `src/lab/lab_2/notebooks/lab02_eda.ipynb`, `src/lab/lab_2/data/processed/split_manifest.csv` (not committed), `PROJECT-ROADMAP.md` §2.
 - **Evidence:** Notebook output (executed top to bottom with `.venv` kernel): 18 duplicate groups, 3 train-test groups, 13 label-conflict groups (§1); class counts (§2); split counts and excluded count (§5).
 - **Revisit if:** The team chooses another split ratio, decides to keep the label-conflict duplicates, or the dataset source changes.
+
+### D-008 — Lab 02 image transforms and DataLoader settings
+- **Status:** proposed
+- **When:** 2026-12-28
+- **Decided by:** human + AI (opencode). AI drafted the code and the parameter values; the human must review and confirm before status becomes `accepted`.
+- **Trigger:** Lab 02 assignment section 2 (Data Preparation) requires 224×224 input, augmentation for train only, ImageNet normalization, and the DataLoader shuffle/batch rules.
+- **Decision (proposed):**
+  - Train: `RandomResizedCrop(224, scale=(0.8, 1.0))`, `RandomHorizontalFlip(p=0.5)`, `ToTensor`, `Normalize` with ImageNet mean/std.
+  - Val/test: `Resize((224, 224))`, `ToTensor`, `Normalize` (no augmentation).
+  - DataLoader: batch size 32; train `shuffle=True`; val and test `shuffle=False`; `num_workers=0`.
+- **Why:** The assignment fixes 224×224, ImageNet normalization, and the shuffle/batch rules. The crop range and flip are mild, as the EDA notes ask for augmentation that is not too strong; the scale range is a judgment call, not a measured result.
+- **Rejected:** Heavy augmentation (rotation, color jitter) before any experiment supports it; per-split custom normalization (the pretrained backbones expect ImageNet statistics).
+- **Touches:** `src/lab/lab_2/src/data/preprocessing.py`, `src/lab/lab_2/src/data/dataset.py`, `src/lab/lab_2/src/data/splitting.py`, `src/lab/lab_2/tests/test_data.py`, `PROJECT-ROADMAP.md` §2.
+- **Evidence:** `.venv/bin/python -m pytest src/lab/lab_2/tests -q` → 8 passed. A real batch from `build_dataloaders` gives shape (32, 3, 224, 224) for train, val, and test, with split sizes 11,208 / 2,803 / 3,000.
+- **Revisit if:** Experiments (Thuận, Tiến) show augmentation hurts or helps, or the team changes the batch size or input size.
+
