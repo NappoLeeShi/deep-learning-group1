@@ -1,0 +1,1 @@
+src/lab/lab_2/outputs/**/*.pt filter=lfs diff=lfs merge=lfs -text

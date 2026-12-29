@@ -226,6 +226,8 @@ __marimo__/
 
 #
 .data/
-# Lab 2 dataset & artifacts
+# Lab 2 dataset (outputs are tracked in Git)
 src/lab/lab_2/data/
-src/lab/lab_2/outputs/
+# Track all Lab 2 output artifacts (including *.log files despite global *.log above)
+!src/lab/lab_2/outputs/
+!src/lab/lab_2/outputs/**
