@@ -1,0 +1,180 @@
+===== cell[2] exec_count=1 =====
+[display_data data keys=['text/plain', 'text/html']]
+      Split  Số ảnh                    Vai trò
+0     train   11208                 Huấn luyện
+1       val    2803  Validation (chọn mô hình)
+2      test    3000  Test cuối cùng (duy nhất)
+3  excluded      23                 Loại D-007
+[stream:stdout]
+Ánh xạ nhãn: {'buildings': 0, 'forest': 1, 'glacier': 2, 'mountain': 3, 'sea': 4, 'street': 5}
+Thiết bị: cuda | Seed: 42
+===== cell[4] exec_count=2 =====
+[display_data data keys=['text/plain', 'text/html']]
+       Exp          Chiến lược      lr  bs  Epoch tốt nhất  Val Loss  Val Acc  \
+0  exp_001  feature_extraction  0.0010  32               7    0.2155   0.9301   
+1  exp_002  feature_extraction  0.0005  32               6    0.2198   0.9286   
+2  exp_003  feature_extraction  0.0010  64               7    0.2155   0.9301   
+3  exp_004         fine_tuning  0.0001  32               3    0.1781   0.9397   
+4  exp_005         fine_tuning  0.0000  32               9    0.1928   0.9415   
+
+   Val Macro-F1                                             Run ID  
+0        0.9312  20261230_203313_exp_001_densenet121_feature_ex...  
+1        0.9296  20261230_204242_exp_002_densenet121_feature_ex...  
+2        0.9312  20261230_205116_exp_003_densenet121_feature_ex...  
+3        0.9405    20261230_210045_exp_004_densenet121_fine_tuning  
+4        0.9422    20261230_210647_exp_005_densenet121_fine_tuning  
+[display_data data keys=['text/plain', 'text/markdown']]
+<IPython.core.display.Markdown object>
+===== cell[6] exec_count=3 =====
+[display_data data keys=['text/plain', 'text/html']]
+                             Trường  \
+0                            Run ID   
+1                        Checkpoint   
+2                 Kích thước (byte)   
+3                           SHA-256   
+4            Kiến trúc / Chiến lược   
+5                   Epoch được chọn   
+6  Tham số (tổng / huấn luyện được)   
+7          lr / batch_size / epochs   
+8             seed / optimizer / wd   
+
+                                             Giá trị  
+0    20261230_210647_exp_005_densenet121_fine_tuning  
+1  src/lab/lab_2/outputs/experiments/checkpoints/...  
+2                                           28447381  
+3  d944ed13c4913dc6feb6c26f027fc9c336ecbc803b695a...  
+4                          densenet121 / fine_tuning  
+5                                                  9  
+6                              6,960,006 / 2,166,278  
+7                                    5e-05 / 32 / 10  
+8                                42 / adamw / 0.0001  
+===== cell[8] exec_count=4 =====
+[display_data data keys=['text/plain', 'text/html']]
+   Class Index      Class  Test Images
+0            0  buildings          437
+1            1     forest          474
+2            2    glacier          553
+3            3   mountain          525
+4            4        sea          510
+5            5     street          501
+[stream:stdout]
+Tập Test: 3,000 ảnh | 94 batch | transform: Compose(
+    Resize(size=(224, 224), interpolation=bilinear, max_size=None, antialias=True)
+    ToTensor()
+    Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225))
+)
+Kiểm tra độc lập: mọi đường dẫn Test nằm trong seg_test/seg_test thư mục chính thức: True
+===== cell[10] exec_count=5 =====
+[stream:stdout]
+Đã suy luận đúng 1 lượt: 3,000 ảnh | đúng: 2,834 | sai: 166 | Test Loss: 0.182557
+===== cell[12] exec_count=6 =====
+[stream:stderr]
+/mnt/D/Projects/deep-learning-group1/.venv-lab2/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2148: FutureWarning: The default value of `average` will change from None to 'binary' in 1.12.
+  warnings.warn(
+[display_data data keys=['text/plain', 'text/html']]
+                            Chỉ số            Giá trị
+0                         Accuracy           0.944667
+1                  Macro Precision           0.945473
+2                     Macro Recall            0.94623
+3                   Macro F1-score           0.945679
+4               Weighted Precision           0.944801
+5                  Weighted Recall           0.944667
+6                Weighted F1-score           0.944551
+7  Test Loss (trung bình theo mẫu)           0.182557
+8     Số dự đoán đúng / sai / tổng  2834 / 166 / 3000
+[display_data data keys=['text/plain', 'text/html']]
+       Class  Precision  Recall  F1-score  Support
+0  buildings     0.9303  0.9474    0.9388      437
+1     forest     0.9916  0.9958    0.9937      474
+2    glacier     0.9297  0.8843    0.9064      553
+3   mountain     0.8971  0.9295    0.9130      525
+4        sea     0.9729  0.9843    0.9786      510
+5     street     0.9513  0.9361    0.9437      501
+[stream:stdout]
+              precision    recall  f1-score   support
+
+   buildings     0.9303    0.9474    0.9388       437
+      forest     0.9916    0.9958    0.9937       474
+     glacier     0.9297    0.8843    0.9064       553
+    mountain     0.8971    0.9295    0.9130       525
+         sea     0.9729    0.9843    0.9786       510
+      street     0.9513    0.9361    0.9437       501
+
+    accuracy                         0.9447      3000
+   macro avg     0.9455    0.9462    0.9457      3000
+weighted avg     0.9448    0.9447    0.9446      3000
+===== cell[14] exec_count=7 =====
+[display_data data keys=['text/plain', 'text/html']]
+             buildings  forest  glacier  mountain  sea  street
+True \ Pred                                                   
+buildings          414       1        0         0    1      21
+forest               0     472        0         1    1       0
+glacier              0       2      489        53    7       2
+mountain             0       0       31       488    5       1
+sea                  0       1        6         1  502       0
+street              31       0        0         1    0     469
+[display_data data keys=['text/plain', 'text/html']]
+           buildings  forest  glacier  mountain     sea  street
+buildings     0.9474  0.0023   0.0000    0.0000  0.0023  0.0481
+forest        0.0000  0.9958   0.0000    0.0021  0.0021  0.0000
+glacier       0.0000  0.0036   0.8843    0.0958  0.0127  0.0036
+mountain      0.0000  0.0000   0.0590    0.9295  0.0095  0.0019
+sea           0.0000  0.0020   0.0118    0.0020  0.9843  0.0000
+street        0.0619  0.0000   0.0000    0.0020  0.0000  0.9361
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 1500x600 with 4 Axes>
+[display_data data keys=['text/plain', 'text/html']]
+     True → Predicted  Số ảnh  % của lớp thật
+0  glacier → mountain      53            9.58
+1  mountain → glacier      31            5.90
+2  street → buildings      31            6.19
+3  buildings → street      21            4.81
+4       glacier → sea       7            1.27
+5       sea → glacier       6            1.18
+6      mountain → sea       5            0.95
+7    glacier → forest       2            0.36
+[stream:stdout]
+Đã lưu: /mnt/D/Projects/deep-learning-group1/src/lab/lab_2/outputs/final_evaluation/exp_005_test_metrics.json
+===== cell[16] exec_count=8 =====
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 1600x1100 with 12 Axes>
+[stream:stdout]
+Tổng ảnh phân loại sai: 166 | Số dòng CSV: 166 | Số ví dụ hiển thị: 12
+===== cell[18] exec_count=9 =====
+[stream:stdout]
+Lớp có F1 cao nhất: forest (0.9937)
+Lớp có F1 thấp nhất: glacier (0.9064)
+Top cặp nhầm lẫn (True → Predicted):
+  glacier → mountain: 53 ảnh
+  mountain → glacier: 31 ảnh
+  street → buildings: 31 ảnh
+  buildings → street: 21 ảnh
+  glacier → sea: 7 ảnh
+Chênh lệch Macro-F1 (Test − Validation): +0.0035
+===== cell[20] exec_count=10 =====
+[display_data data keys=['text/plain', 'text/html']]
+                                Nội dung  \
+0         Mô hình được chọn (Validation)   
+1     Validation Macro-F1 (chọn mô hình)   
+2                          Test Accuracy   
+3     Test Macro Precision / Recall / F1   
+4  Test Weighted Precision / Recall / F1   
+5                 Test đúng / sai / tổng   
+
+                                             Giá trị  
+0  exp_005 — 20261230_210647_exp_005_densenet121_...  
+1                                             0.9422  
+2                                             0.9447  
+3                           0.9455 / 0.9462 / 0.9457  
+4                           0.9448 / 0.9447 / 0.9446  
+5                                  2834 / 166 / 3000  
+===== cell[22] exec_count=11 =====
+[stream:stdout]
+Thời điểm đánh giá (UTC): 2026-12-30T19:19:09.329516+00:00
+Phiên bản: {'python': '3.12.16', 'torch': '2.6.0+cu124', 'torchvision': '0.21.0+cu124', 'numpy': '2.6.0', 'pandas': '2.3.3', 'scikit-learn': '1.10.0', 'matplotlib': '3.11.2'}
+Artifact trong src/lab/lab_2/outputs/final_evaluation :
+  exp_005_test_classification_report.txt (542 byte)
+  exp_005_test_confusion_matrix.png (111,997 byte)
+  exp_005_test_metrics.json (3,976 byte)
+  exp_005_test_misclassified_details.csv (21,832 byte)
+  exp_005_test_misclassified_samples.png (3,003,401 byte)

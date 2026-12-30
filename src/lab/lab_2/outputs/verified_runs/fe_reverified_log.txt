@@ -1,0 +1,182 @@
+===== cell[1] exec_count=1 =====
+[stream:stdout]
+Device: cuda | Seed: 42
+Class mapping: {'buildings': 0, 'forest': 1, 'glacier': 2, 'mountain': 3, 'sea': 4, 'street': 5}
+[display_data data keys=['text/plain', 'text/html']]
+       Class Class Index  Train Images  Validation Images
+0  buildings           0          1750                437
+1     forest           1          1817                454
+2    glacier           2          1918                480
+3   mountain           3          2003                501
+4        sea           4          1818                455
+5     street           5          1902                476
+6      Total           -         11208               2803
+[stream:stdout]
+Verified 11,208 Train and 2,803 Validation image files exist.
+===== cell[3] exec_count=2 =====
+[display_data data keys=['text/plain', 'text/html']]
+    model_name            strategy optimizer_name  learning_rate  \
+0     resnet18  feature_extraction          adamw          0.001   
+1        vgg16  feature_extraction          adamw          0.001   
+2  densenet121  feature_extraction          adamw          0.001   
+
+   weight_decay  batch_size  epochs  early_stopping_patience  \
+0        0.0001          32      10                        3   
+1        0.0001          32      10                        3   
+2        0.0001          32      10                        3   
+
+  checkpoint_metric checkpoint_mode  
+0      val_macro_f1             max  
+1      val_macro_f1             max  
+2      val_macro_f1             max  
+[stream:stdout]
+Fairness check passed: only model_name differs (monitor=val_macro_f1, mode=max).
+Train: 11,208 images, 351 batches (RandomSampler) | Val: 2,803 images, 88 batches (SequentialSampler)
+===== cell[5] exec_count=3 =====
+[display_data data keys=['text/plain', 'text/html']]
+         Model  Trainable Params  Backbone Unchanged Logits Shape  \
+0     resnet18              3078                True       (4, 6)   
+1        vgg16             24582                True       (4, 6)   
+2  densenet121              6150                True       (4, 6)   
+
+   1-batch Train Loss Pre-flight  
+0              2.0671       PASS  
+1              1.8071       PASS  
+2              1.8640       PASS  
+[stream:stdout]
+resnet18: reusing completed run 20261229_191534_resnet18_fe (best_epoch=5).
+vgg16: reusing completed run 20261229_210716_vgg16_fe (best_epoch=5).
+densenet121: reusing completed run 20261229_212127_densenet121_fe (best_epoch=7).
+[display_data data keys=['text/plain', 'text/html']]
+         Model  Best Epoch  Best Val Macro-F1  Best Val Loss  \
+0     resnet18           5             0.9254         0.2275   
+1        vgg16           5             0.9239         0.2251   
+2  densenet121           7             0.9312         0.2141   
+
+   Training Time (s)  
+0              460.6  
+1              830.0  
+2              684.6  
+===== cell[7] exec_count=4 =====
+[display_data data keys=['text/plain', 'text/html']]
+         Model    Loss  Accuracy  Macro Precision  Macro Recall  Macro F1
+0     resnet18  0.2275    0.9240           0.9253        0.9255    0.9254
+1        vgg16  0.2340    0.9226           0.9251        0.9233    0.9239
+2  densenet121  0.2155    0.9301           0.9319        0.9308    0.9312
+===== cell[9] exec_count=5 =====
+[display_data data keys=['text/plain', 'text/markdown']]
+<IPython.core.display.Markdown object>
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 700x600 with 1 Axes>
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 700x600 with 1 Axes>
+[display_data data keys=['text/plain', 'text/markdown']]
+<IPython.core.display.Markdown object>
+[display_data data keys=['text/plain', 'text/html']]
+           Class  Precision  Recall  F1-score  Support
+0      buildings     0.9294  0.9336    0.9315      437
+1         forest     0.9912  0.9890    0.9901      454
+2        glacier     0.8565  0.8583    0.8574      480
+3       mountain     0.8790  0.8703    0.8746      501
+4            sea     0.9607  0.9670    0.9639      455
+5         street     0.9349  0.9349    0.9349      476
+6  Macro average     0.9253  0.9255    0.9254     2803
+[display_data data keys=['text/plain', 'text/markdown']]
+<IPython.core.display.Markdown object>
+[display_data data keys=['text/plain', 'text/html']]
+     True → Predicted  Count  % of True Class
+0  mountain → glacier     60            11.98
+1  glacier → mountain     47             9.79
+2  street → buildings     26             5.46
+3  buildings → street     25             5.72
+4       glacier → sea     11             2.29
+5      sea → mountain      7             1.54
+6       sea → glacier      6             1.32
+7    glacier → street      5             1.04
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 1600x1050 with 12 Axes>
+[display_data data keys=['text/plain', 'text/markdown']]
+<IPython.core.display.Markdown object>
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 700x600 with 1 Axes>
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 700x600 with 1 Axes>
+[display_data data keys=['text/plain', 'text/markdown']]
+<IPython.core.display.Markdown object>
+[display_data data keys=['text/plain', 'text/html']]
+           Class  Precision  Recall  F1-score  Support
+0      buildings     0.9385  0.9085    0.9233      437
+1         forest     0.9890  0.9912    0.9901      454
+2        glacier     0.8728  0.8438    0.8581      480
+3       mountain     0.8615  0.9062    0.8833      501
+4            sea     0.9772  0.9407    0.9586      455
+5         street     0.9113  0.9496    0.9300      476
+6  Macro average     0.9251  0.9233    0.9239     2803
+[display_data data keys=['text/plain', 'text/markdown']]
+<IPython.core.display.Markdown object>
+[display_data data keys=['text/plain', 'text/html']]
+     True → Predicted  Count  % of True Class
+0  glacier → mountain     56            11.67
+1  mountain → glacier     46             9.18
+2  buildings → street     34             7.78
+3  street → buildings     18             3.78
+4       sea → glacier     11             2.42
+5      sea → mountain     10             2.20
+6    glacier → street      8             1.67
+7       glacier → sea      6             1.25
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 1600x1050 with 12 Axes>
+[display_data data keys=['text/plain', 'text/markdown']]
+<IPython.core.display.Markdown object>
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 700x600 with 1 Axes>
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 700x600 with 1 Axes>
+[display_data data keys=['text/plain', 'text/markdown']]
+<IPython.core.display.Markdown object>
+[display_data data keys=['text/plain', 'text/html']]
+           Class  Precision  Recall  F1-score  Support
+0      buildings     0.9565  0.9062    0.9307      437
+1         forest     0.9933  0.9868    0.9901      454
+2        glacier     0.8646  0.8646    0.8646      480
+3       mountain     0.8942  0.8942    0.8942      501
+4            sea     0.9626  0.9626    0.9626      455
+5         street     0.9203  0.9706    0.9448      476
+6  Macro average     0.9319  0.9308    0.9312     2803
+[display_data data keys=['text/plain', 'text/markdown']]
+<IPython.core.display.Markdown object>
+[display_data data keys=['text/plain', 'text/html']]
+      True → Predicted  Count  % of True Class
+0   mountain → glacier     48             9.58
+1   glacier → mountain     44             9.17
+2   buildings → street     34             7.78
+3   street → buildings     13             2.73
+4        glacier → sea     11             2.29
+5        sea → glacier     10             2.20
+6     glacier → street      6             1.25
+7  buildings → glacier      5             1.14
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 1600x1050 with 12 Axes>
+===== cell[11] exec_count=6 =====
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 1300x420 with 2 Axes>
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 1300x420 with 2 Axes>
+[display_data data keys=['text/plain', 'image/png']]
+<Figure size 1300x420 with 2 Axes>
+===== cell[13] exec_count=7 =====
+[display_data data keys=['text/plain', 'text/html']]
+         Model  Best Epoch  Accuracy  Macro Precision  Macro Recall  Macro F1  \
+0     resnet18           5    0.9240           0.9253        0.9255    0.9254   
+1        vgg16           5    0.9226           0.9251        0.9233    0.9239   
+2  densenet121           7    0.9301           0.9319        0.9308    0.9312   
+
+   Validation Loss  Training Time (s)  
+0           0.2275              460.6  
+1           0.2340              830.0  
+2           0.2155              684.6  
+[stream:stdout]
+Selected best baseline: densenet121 | monitor=val_macro_f1 (max), Macro-F1=0.9312, Val Loss=0.2155.
+===== cell[15] exec_count=8 =====
+[display_data data keys=['text/plain', 'text/markdown']]
+<IPython.core.display.Markdown object>

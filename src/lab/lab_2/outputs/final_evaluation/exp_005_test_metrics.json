@@ -1,0 +1,201 @@
+{
+  "run_id": "20261230_210647_exp_005_densenet121_fine_tuning",
+  "experiment": "exp_005",
+  "checkpoint": "src/lab/lab_2/outputs/experiments/checkpoints/20261230_210647_exp_005_densenet121_fine_tuning/best_model.pt",
+  "checkpoint_sha256": "d944ed13c4913dc6feb6c26f027fc9c336ecbc803b695a26981023adab9813b2",
+  "checkpoint_size_bytes": 28447381,
+  "selected_epoch": 9,
+  "model_name": "densenet121",
+  "strategy": "fine_tuning",
+  "config": {
+    "model_name": "densenet121",
+    "strategy": "fine_tuning",
+    "num_classes": 6,
+    "pretrained": true,
+    "batch_size": 32,
+    "epochs": 10,
+    "learning_rate": 5e-05,
+    "weight_decay": 0.0001,
+    "optimizer_name": "adamw",
+    "early_stopping_patience": 3,
+    "seed": 42,
+    "device": "auto",
+    "num_workers": 0,
+    "checkpoint_metric": "val_macro_f1",
+    "checkpoint_mode": "max"
+  },
+  "seed": 42,
+  "device": "cuda",
+  "split_counts": {
+    "train": 11208,
+    "val": 2803,
+    "excluded": 23,
+    "test": 3000
+  },
+  "class_order": [
+    "buildings",
+    "forest",
+    "glacier",
+    "mountain",
+    "sea",
+    "street"
+  ],
+  "test_samples": 3000,
+  "correct": 2834,
+  "incorrect": 166,
+  "test_loss": 0.18255650146181385,
+  "test_accuracy": 0.9446666666666667,
+  "macro_precision": 0.9454728351642464,
+  "macro_recall": 0.9462303203996648,
+  "macro_f1": 0.9456794689675051,
+  "weighted_precision": 0.9448013637559026,
+  "weighted_recall": 0.9446666666666667,
+  "weighted_f1": 0.944550997465352,
+  "per_class": [
+    {
+      "Class": "buildings",
+      "Precision": 0.9303370786516854,
+      "Recall": 0.9473684210526315,
+      "F1-score": 0.9387755102040817,
+      "Support": 437
+    },
+    {
+      "Class": "forest",
+      "Precision": 0.9915966386554622,
+      "Recall": 0.9957805907172996,
+      "F1-score": 0.9936842105263158,
+      "Support": 474
+    },
+    {
+      "Class": "glacier",
+      "Precision": 0.9296577946768061,
+      "Recall": 0.8842676311030742,
+      "F1-score": 0.9063948100092678,
+      "Support": 553
+    },
+    {
+      "Class": "mountain",
+      "Precision": 0.8970588235294118,
+      "Recall": 0.9295238095238095,
+      "F1-score": 0.9130028063610851,
+      "Support": 525
+    },
+    {
+      "Class": "sea",
+      "Precision": 0.9728682170542635,
+      "Recall": 0.984313725490196,
+      "F1-score": 0.9785575048732943,
+      "Support": 510
+    },
+    {
+      "Class": "street",
+      "Precision": 0.9513184584178499,
+      "Recall": 0.936127744510978,
+      "F1-score": 0.9436619718309859,
+      "Support": 501
+    }
+  ],
+  "confusion_matrix": [
+    [
+      414,
+      1,
+      0,
+      0,
+      1,
+      21
+    ],
+    [
+      0,
+      472,
+      0,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      2,
+      489,
+      53,
+      7,
+      2
+    ],
+    [
+      0,
+      0,
+      31,
+      488,
+      5,
+      1
+    ],
+    [
+      0,
+      1,
+      6,
+      1,
+      502,
+      0
+    ],
+    [
+      31,
+      0,
+      0,
+      1,
+      0,
+      469
+    ]
+  ],
+  "top_confusion_pairs": [
+    {
+      "true": "glacier",
+      "predicted": "mountain",
+      "count": 53
+    },
+    {
+      "true": "mountain",
+      "predicted": "glacier",
+      "count": 31
+    },
+    {
+      "true": "street",
+      "predicted": "buildings",
+      "count": 31
+    },
+    {
+      "true": "buildings",
+      "predicted": "street",
+      "count": 21
+    },
+    {
+      "true": "glacier",
+      "predicted": "sea",
+      "count": 7
+    },
+    {
+      "true": "sea",
+      "predicted": "glacier",
+      "count": 6
+    },
+    {
+      "true": "mountain",
+      "predicted": "sea",
+      "count": 5
+    },
+    {
+      "true": "glacier",
+      "predicted": "forest",
+      "count": 2
+    }
+  ],
+  "package_versions": {
+    "python": "3.12.16",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "numpy": "2.6.0",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.10.0",
+    "matplotlib": "3.11.2"
+  },
+  "evaluation_timestamp_utc": "2026-12-30T19:19:09.329516+00:00",
+  "inference_passes": 1
+}
