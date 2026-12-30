@@ -1,0 +1,23 @@
+# Lab 2 Experiment 002 - DenseNet121 - Feature Extraction (head only, lower learning rate)
+# experiment_index: 002 | model_name: densenet121 | experiment_category: feature_extraction
+
+model:
+  name: densenet121
+  strategy: feature_extraction
+  num_classes: 6
+  pretrained: true
+
+training:
+  optimizer: adamw
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  batch_size: 32
+  epochs: 10
+  early_stopping_patience: 3
+  num_workers: 0
+  seed: 42
+  device: auto
+
+evaluation:
+  monitor: val_macro_f1
+  mode: max

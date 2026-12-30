@@ -1,0 +1,23 @@
+# Lab 2 Experiment 005 - DenseNet121 - Backbone (backbone unfrozen / fine-tuning, lower learning rate)
+# experiment_index: 005 | model_name: densenet121 | experiment_category: backbone
+
+model:
+  name: densenet121
+  strategy: fine_tuning
+  num_classes: 6
+  pretrained: true
+
+training:
+  optimizer: adamw
+  learning_rate: 0.00005
+  weight_decay: 0.0001
+  batch_size: 32
+  epochs: 10
+  early_stopping_patience: 3
+  num_workers: 0
+  seed: 42
+  device: auto
+
+evaluation:
+  monitor: val_macro_f1
+  mode: max
