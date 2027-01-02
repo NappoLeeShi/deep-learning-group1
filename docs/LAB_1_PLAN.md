@@ -4,9 +4,9 @@
 - **Purpose**: Document the problem definition, inputs, outputs, EDA steps, train/validation split, from-scratch MLP requirements, experimentation loop, and final test demo for Lab 1.
 - **Overview Pipeline**: EDA → Stratified Train/Val Split → MLP from Scratch Implementation → Baseline & Iterative Experimentation → Best Model Test Demo & Confusion Matrix.
 - **Detailed Plan**: Overview: ML Pipeline; §1 Problem Definition; §2 Input & Output; §3 Suggested EDA Steps; §4 Train/Validation Split; §5 MLP Implementation from Scratch; §6 Training, Evaluation & Experimentation Loop; §7 Final Test Demo & Evaluation.
-- **References**: [`.agents/rules/MD_CONVENTION.md`](../.agents/rules/MD_CONVENTION.md), [`src/lab/lab_1/`](../src/lab/lab_1/).
+- **References**: [`.agents/rules/MD_CONVENTION.md`](../.agents/rules/MD_CONVENTION.md), [`src/lab/lab_1/`](../src/lab/lab_1/), [`01_fashionmnist_eda.ipynb`](../src/lab/lab_1/notebooks/01_fashionmnist_eda.ipynb).
 - **Created**: 2026-12-19T23:17:00+07:00
-- **Last Updated**: 2026-12-19T23:23:00+07:00
+- **Last Updated**: 2026-12-20T15:30:00+07:00
 
 [STATUS: DRAFT]
 
@@ -45,6 +45,8 @@ Build a Multi-Layer Perceptron (MLP) model from scratch for classifying 10 diffe
 
 ## 3. Suggested EDA Steps
 
+For Lab 1, EDA is restricted to the official training set. Validation and test data are used only for pipeline verification and reserved evaluation, respectively. Reusable implementations live in [`src/lab/lab_1/src/data/fashion_mnist.py`](../src/lab/lab_1/src/data/fashion_mnist.py) and [`src/lab/lab_1/src/visualization.py`](../src/lab/lab_1/src/visualization.py); the notebook imports and calls these functions.
+
 ### 3.1 Data Overview
 - Dataset structure and dimensions
 - Data types and pixel range
@@ -72,7 +74,7 @@ Build a Multi-Layer Perceptron (MLP) model from scratch for classifying 10 diffe
 
 ## 4. Train/Validation Split
 
-- After EDA, split the training set into `train` and `val` using **Stratified Split** *(exact split mechanism/ratio TBD)*.
+- After EDA, split the official 60,000-image training set into 48,000 `train` and 12,000 `val` samples using a stratified 80/20 split with `random_state=42`.
 
 ---
 

@@ -52,7 +52,7 @@
 1. **Pre-Task Audit**: Run [`.agents/rules/CODEBASE_AUDIT.MD`](rules/CODEBASE_AUDIT.MD) before multi-file refactors or when resuming work to catch drift between docs and code.
 2. **Lightweight Workflow**: Follow `AUDIT → PLAN → IMPLEMENT → VERIFY → COMMIT` ([`.agents/rules/AGENT_AI.MD`](rules/AGENT_AI.MD)).
 3. **Evidence Over Assertion**: Distinguish verified file/command outputs from inferences and open questions ([`.agents/rules/AGENT_AI.MD`](rules/AGENT_AI.MD) §3).
-4. **Roadmap Is Source of Progress**: Treat [`PROJECT-ROADMAP.md`](../PROJECT-ROADMAP.md) as the central course roadmap. Update it whenever task/implementation/experiment/test/milestone progress changes, record key decisions/results, and keep it consistent with actual repo state. Do not mark work complete without verification.
+4. **Roadmap Is Source of Progress**: Treat [`PROJECT-ROADMAP.md`](../docs/PROJECT-ROADMAP.md) as the central course roadmap. Update it whenever task/implementation/experiment/test/milestone progress changes, record key decisions/results, and keep it consistent with actual repo state. Do not mark work complete without verification.
 5. **Naming Consistency**: Follow `snake_case` for Python modules/files/artifacts and clear experiment/run identifiers ([`.agents/rules/NAMING_CONVENTION.MD`](rules/NAMING_CONVENTION.MD)).
 6. **Logs & Model Checkpoints**: Keep run-scoped logs in `logs/` and save model weights with metadata (`meta.json`) ([`.agents/rules/LOGGING_CHECKPOINT_RULES.md`](rules/LOGGING_CHECKPOINT_RULES.md)).
 7. **Markdown Standards**: Use the 7-field header with ISO 8601 timestamps and relative links in `.md` docs ([`.agents/rules/MD_CONVENTION.md`](rules/MD_CONVENTION.md)).

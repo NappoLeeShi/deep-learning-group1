@@ -4,7 +4,7 @@
 - **Purpose**: Ensure agents follow repository conventions and keep course progress tracking accurate.
 - **Overview Pipeline**: Read rules → audit → plan → implement → verify → update roadmap → commit.
 - **Detailed Plan**: §1 Canonical Rules; §2 Project Roadmap Rule (Required); §3 Scope & Safety.
-- **References**: [`.agents/README.md`](.agents/README.md), [`.agents/rules/AGENT_AI.MD`](.agents/rules/AGENT_AI.MD), [`PROJECT-ROADMAP.md`](PROJECT-ROADMAP.md).
+- **References**: [`.agents/README.md`](.agents/README.md), [`.agents/rules/AGENT_AI.MD`](.agents/rules/AGENT_AI.MD), [`PROJECT-ROADMAP.md`](./docs/PROJECT-ROADMAP.md).
 - **Created**: 2026-12-20T12:52:00+07:00
 - **Last Updated**: 2026-12-20T12:52:00+07:00
 
